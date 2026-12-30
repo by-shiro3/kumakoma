@@ -90,12 +90,48 @@ h2{font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.4}
 .panel{border:1px solid var(--line);border-radius:22px;padding:32px 34px}
 .panel[hidden]{display:none}
 .state{font-weight:700;margin-bottom:20px}
-.panel ol{margin:0;padding:0;list-style:none;counter-reset:s}
-.panel li{counter-increment:s;position:relative;padding:0 0 26px 58px;min-height:62px}
-.panel li:last-child{padding-bottom:0;min-height:38px}
-.panel li::before{content:counter(s);position:absolute;left:0;top:-3px;width:38px;height:38px;border-radius:11px;background:#fbdcbb;color:#8c2e06;font-weight:800;display:grid;place-items:center;line-height:1}
-.panel li:last-child::before{background:var(--deep);color:#fff}
-.panel li:not(:last-child)::after{content:"";position:absolute;left:18px;top:41px;bottom:9px;width:2px;background:#fbdcbb}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps>li{counter-increment:s;border-top:1px solid var(--line)}
+.steps>li:last-child{border-bottom:1px solid var(--line)}
+.steps h3{position:relative;font-size:19px;font-weight:700;line-height:1.5;margin:0;padding:18px 0 18px 54px;min-height:74px;display:flex;align-items:center}
+.steps h3::before{content:counter(s);position:absolute;left:0;top:18px;width:38px;height:38px;border-radius:11px;background:#fbdcbb;color:#8c2e06;font-weight:800;display:grid;place-items:center;line-height:1}
+.js .steps h3{cursor:pointer}
+.js .steps>li:not(.on) .bd{display:none}
+.steps>.on h3::before{background:var(--deep);color:#fff}
+.steps>.dn:not(.on) h3{color:var(--sub);font-weight:400}
+.steps>.dn:not(.on) h3::before{content:"✓";background:#dff0df;color:#286330}
+.bd{padding:0 0 26px 54px}
+.bd>p{margin-bottom:14px}
+.key{background:#fff3e4;border-radius:12px;padding:12px 16px;line-height:1.7}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin:0 0 18px;max-width:860px}
+.fg{margin:0;display:flex;flex-direction:column;max-width:420px}
+.fg figcaption{font-weight:700;font-size:16px;line-height:1.55;margin-bottom:8px}
+.sc{background:#f1eeec;border-radius:16px;padding:18px 14px;font-size:14px;line-height:1.5;color:#1c1c1e;overflow:hidden;font-style:normal;user-select:none}
+.sc i,.sc em{font-style:normal}.sc u{text-decoration:none;color:#9a9a9f}
+.hit{outline:3px solid #f07a13;outline-offset:2px;border-radius:10px;box-shadow:0 0 0 8px #f07a1330}
+.rw{display:flex;align-items:center;gap:10px;background:#fff;padding:12px 14px;border-radius:12px}
+.rw+.rw{margin-top:8px}.rw>span{flex:1;min-width:0}.rw small{display:block;color:#77777c;font-size:12px}
+.ap{flex:none;width:42px;height:42px;border-radius:10px;background:#2f6fd0;color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}.ap.dk{background:#333}.ap.fx{background:#e8590c}
+.pill{flex:none;background:#e6e6eb;color:#0a63d8;font-weight:700;border-radius:999px!important;padding:5px 14px;font-size:13px}
+.sw{flex:none;width:46px;height:28px;border-radius:99px;background:#34c759;position:relative}.sw::after{content:"";position:absolute;right:2px;top:2px;width:24px;height:24px;border-radius:50%;background:#fff}
+.ck{width:22px;height:22px;border-radius:6px;background:#0a63d8;color:#fff;display:grid;place-items:center;font-size:14px}.ar{color:#9a9a9f}
+.ibar{display:flex;gap:10px;align-items:center;margin-top:12px}.ibar>i{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:22px}
+.adr{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:#fff;border-radius:99px;height:44px;padding:0 14px 0 10px}.adr span{flex:1;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ic{flex:none;width:30px;height:30px;display:grid;place-items:center;font-size:12px;font-weight:700}.pz{width:20px;height:20px}
+.tb{display:flex;align-items:center;gap:14px;background:#fff;border-radius:10px;padding:8px 12px}.tb span{flex:1;text-align:center;background:#f1f1f3;border-radius:7px;padding:3px}
+.js .sc .js,.sc .js{font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;color:#77777c;padding:4px}.tb+.js{margin-top:8px}
+.pop{background:#fff;border-radius:14px;overflow:hidden;text-align:center}.yl{background:#ffd95e;padding:12px 8px;margin:6px;border-radius:8px;font-weight:600}.yl u{text-decoration:underline;color:#0a4fb0}.gy{color:#9a9a9f;padding:14px}
+.nm{display:block;padding:16px}.tw{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 14px 16px}.tw span{background:#ececef;border-radius:8px;padding:8px 4px;font-weight:600}.tw .bl{background:#0a63d8;color:#fff}
+.al{background:#fff;border-radius:16px;padding:16px;text-align:center}.al b{display:block;margin-bottom:12px;overflow-wrap:anywhere}.al span{display:block;background:#ececef;border-radius:10px;padding:8px;margin-top:10px;color:#0a63d8;font-weight:600}
+.wd{background:#0a63d8;color:#fff;text-align:center;font-weight:700;padding:9px;margin-top:12px}
+.hd{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px 12px 0 0;padding:12px 14px;border-bottom:1px solid #e6e6e6}.lm{width:28px;height:28px}.lw{width:92px;height:23px}
+.tt{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:#fff;border-radius:0 0 12px 12px;padding:12px}.tt i{height:34px;border-radius:6px;background:#f3f5f5}.tt .a{background:#e2edfb}.tt .b{background:#efe7f8}.tt .c{background:#fbecd9}
+.nx{font:inherit;font-weight:700;display:block;width:100%;max-width:420px;min-height:54px;margin-top:18px;border:2px solid var(--deep);border-radius:14px;background:#fff;color:var(--deep);cursor:pointer}.nx:hover{background:#fff3e4}
+body:not(.js) .nx{display:none}
+.hp{border:0;margin-top:14px}.hp summary{padding:8px 0;color:var(--sub);font-size:16px}.hp p{font-size:16px;line-height:1.75;padding:0 0 14px}.hp b{color:var(--ink)}
+.cp{display:flex;gap:8px;align-items:stretch;margin:0 0 18px;max-width:560px}.cp code{flex:1;min-width:0;overflow-wrap:anywhere;word-break:normal;padding:10px 14px;border-radius:12px;font-size:15px;line-height:1.5;display:flex;align-items:center}
+.cp button{flex:none;font:inherit;font-size:16px;font-weight:700;border:0;border-radius:12px;padding:8px 18px;min-height:50px;background:var(--deep);color:#fff;cursor:pointer}
+.out{background:#241c18;color:#fff;border-radius:22px;padding:24px 28px;margin:0 0 16px}.out[hidden]{display:none}.out b{font-size:20px;line-height:1.5}.out p{margin:8px 0 16px}.out .cp{margin:0}.out code{background:#fff;color:var(--ink)}
 .note{display:block;color:var(--sub);font-size:15px;line-height:1.7;margin-top:2px}
 .file{display:flex;width:fit-content;align-items:center;min-height:50px;margin:10px 0 6px;padding:6px 22px;border-radius:12px;background:var(--deep);color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
 .file:hover{background:#96300a}
@@ -131,7 +167,12 @@ footer{margin-top:96px;border-top:1px solid var(--line);padding:30px 0 56px;colo
   .phone{width:min(100%,300px);height:380px;margin:0 auto;border-bottom:0;border-radius:36px 36px 0 0}
   .two{grid-template-columns:minmax(0,1fr);gap:68px}
   .tabs{display:grid;grid-template-columns:1fr 1fr}.tabs button{padding:6px 8px}.tabs button:first-child{grid-column:1/-1}
-  .panel{padding:24px 18px}.panel li{padding-left:52px}
+  .panel{padding:22px 0 0;border:0;border-radius:0}
+  .bd{padding-left:0}.steps h3{font-size:18px}
+  .figs{grid-template-columns:minmax(0,1fr);gap:24px}.fg{max-width:none}
+  .bd .file{width:100%;justify-content:center;min-height:56px;font-size:17px}
+  .cp{flex-wrap:wrap}.cp code{flex:1 1 100%}.cp button{flex:1}
+  .nx{max-width:none}.out{padding:22px 20px}
   .file{font-size:16px;padding:6px 18px}
   footer{margin-top:72px}
 }
@@ -231,7 +272,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);padding:30px 0 56px;colo
 <div class="wrap">
 <section id="install">
   <h2>入れ方</h2>
-  <p class="h2p">使っているものを選んでください。</p>
+  <p class="h2p">使っているものを選んで、1つずつ進めてください。途中で別の画面に行っても、続きから見られます。</p>
   <div class="tabs" role="tablist" aria-label="使っているもの">
     <button role="tab" id="t-iphone" aria-controls="p-iphone">iPhone・iPad</button>
     <button role="tab" id="t-mac" aria-controls="p-mac">Mac の Safari</button>
@@ -240,61 +281,60 @@ footer{margin-top:96px;border-top:1px solid var(--line);padding:30px 0 56px;colo
     <button role="tab" id="t-android" aria-controls="p-android">Android</button>
   </div>
 
+  <div class="out" id="out" hidden><b id="out-t"></b><p id="out-p"></p><div class="cp"><code>https://by-shiro3.github.io/kumakoma/#install</code><button type="button" data-copy="https://by-shiro3.github.io/kumakoma/#install">コピーする</button></div></div>
   <div class="panel" role="tabpanel" id="p-iphone" aria-labelledby="t-iphone">
-    <p class="state">Safari で使います（iOS 16.4 以上）。iPhone の Chrome では動きません。</p>
-    <ol>
-      <li>App Store で無料の <a href="https://apps.apple.com/jp/app/userscripts/id1463298887">Userscripts</a> を入れて、一度開く</li>
-      <li>「設定」→「アプリ」→「Safari」→「機能拡張」→「Userscripts」をオンにする</li>
-      <li>このページを Safari で開き、下のボタンでクマコマのファイルを開く<a class="file" href="kumakoma.user.js">クマコマのファイルを開く</a><span class="note">英語の文字がたくさん出れば合っています</span></li>
-      <li>その画面のまま、アドレスバーの横のボタン →「Userscripts」を開き、出てきた案内を押して入れる<span class="note">使ってよいか聞かれたら「許可」を選びます</span></li>
-      <li><a href="https://md.kumamoto-u.ac.jp/my/">Moodle</a> を Safari で開き、もう一度「Userscripts」を開いて、このサイトを「常に許可」にする</li>
-      <li>Moodle を開き直す。左上がクマコマのロゴになれば完了</li>
+    <p class="state">iPhone の Safari で進めてください（iOS 16.4 以上）。</p>
+    <ol class="steps">
+      <li><h3>アプリ「Userscripts」を入れる</h3><div class="bd"><p>無料です。クマコマを Safari で動かすために使います。</p><div class="figs"><figure class="fg "><figcaption>「入手」を押す</figcaption><div class="sc" aria-hidden="true"><div class="rw"><i class="ap">&lt;/&gt;</i><span><b>Userscripts</b><small>Justin Wasack</small></span><em class="pill hit">入手</em></div></div></figure></div><a class="file" href="https://apps.apple.com/jp/app/userscripts/id1463298887" target="_blank" rel="noopener">App Store を開く</a><p class="key">入れたら、<b>一度だけ開いて</b>、すぐ閉じます。英語の画面が出ますが、何も押さなくて大丈夫です。</p><button type="button" class="nx">できた。次へ</button></div></li>
+      <li><h3>Safari で使えるようにする</h3><div class="bd"><p>iPhone の「設定」アプリを開いて、次の順に押します。</p><div class="figs"><figure class="fg "><figcaption>設定 → アプリ → Safari</figcaption><div class="sc" aria-hidden="true"><div class="rw ln"><span>アプリ</span><u>›</u></div><div class="rw ln"><span>Safari</span><u>›</u></div></div></figure><figure class="fg "><figcaption>「機能拡張」を押す</figcaption><div class="sc" aria-hidden="true"><div class="rw ln hit"><span>機能拡張</span><u>›</u></div></div></figure><figure class="fg "><figcaption>「Userscripts」をオンにする</figcaption><div class="sc" aria-hidden="true"><div class="rw ln"><span>Userscripts</span><i class="ar">オフ</i><u>›</u></div><div class="rw ln hit"><span>機能拡張を許可</span><i class="sw"></i></div></div></figure></div><details class="hp"><summary>うまくいかないとき</summary><p><b>「アプリ」が見つからない</b><br>「設定」を一番下まで動かしてください。iOS 17 以前では「アプリ」はなく、「設定」の中に「Safari」があります。</p><p><b>「Userscripts」が出てこない</b><br>手順1のアプリが入っているか見てください。</p></details><button type="button" class="nx">できた。次へ</button></div></li>
+      <li><h3>クマコマを入れる</h3><div class="bd"><p><b>先に下の絵を見てから</b>、最後のボタンを押してください。</p><div class="figs"><figure class="fg "><figcaption>① 英語の文字がたくさん出たら、アドレスバーの左のマークを押す</figcaption><div class="sc" aria-hidden="true"><div class="js">// ==UserScript==<br>// @name クマコマ<br>// @version …</div><div class="ibar"><i>‹</i><div class="adr"><i class="hit ic"><svg class="pz" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 11h-1.5V7a2 2 0 0 0-2-2h-4V3.500a2.500 2.500 0 0 0-5 0V5h-4a2 2 0 0 0-2 2v3.800H3a2.700 2.700 0 0 1 0 5.400H1.500V20a2 2 0 0 0 2 2h3.800v-1.500a2.700 2.700 0 0 1 5.400 0V22h3.800a2 2 0 0 0 2-2v-4H20a2.500 2.500 0 0 0 0-5z"/></svg></i><span>by-shiro3.github.io</span><i>↻</i></div></div></div></figure><figure class="fg "><figcaption>② 「Userscripts」を押す</figcaption><div class="sc" aria-hidden="true"><div class="rw ln"><span>リーダーを表示</span><u>›</u></div><div class="rw ln hit"><span>Userscripts</span><u>›</u></div></div></figure><figure class="fg "><figcaption>③ 許可を聞かれたら「常に許可」。もう一度聞かれたら「このWebサイトで常に許可」</figcaption><div class="sc" aria-hidden="true"><div class="al"><b>“Userscripts” が “by-shiro3.github.io” へのアクセスを求めています</b><span class="hit">常に許可</span><span>許可しない</span></div></div></figure><figure class="fg "><figcaption>④ 黄色い所の「Tap to install」を押す</figcaption><div class="sc" aria-hidden="true"><div class="pop"><div class="yl hit">Userscript Detected: <u>Tap to install</u></div><div class="gy">No matched userscripts</div></div></div></figure><figure class="fg "><figcaption>⑤ 下の「Install」を押す</figcaption><div class="sc" aria-hidden="true"><div class="pop"><b class="nm">クマコマ</b><div class="tw"><span>Cancel</span><span class="bl hit">Install</span></div></div></div></figure></div><p class="key">ファイルは新しいタブで開きます。わからなくなったら、このタブに戻って絵を見てください。</p><a class="file" href="kumakoma.user.js" target="_blank" rel="noopener">クマコマのファイルを開く</a><details class="hp"><summary>うまくいかないとき</summary><p><b>「Welcome, first use please」と出る</b><br>Userscripts のアプリをまだ開いていません。ホーム画面から一度開いて、もう一度やってください。</p><p><b>「Tap to install」が出ない</b><br>英語の文字のページを開いたまま押していますか。ページを読み込み直して、もう一度マークを押してください。</p><p><b>マークの形がちがう</b><br>iPhone の版によって、「ぁあ」や、四角と線のマークのことがあります。アドレスバーの端にあるものを押してください。</p><p><b>マークの中に「Userscripts」がない</b><br>手順2でオンになっているか見てください。プライベートブラウズのタブでは出ないことがあるので、ふつうのタブで開いてください。</p><p><b>「Tap to re-install」と出る</b><br>もう入っています。次へ進んでください。</p></details><button type="button" class="nx">できた。次へ</button></div></li>
+      <li><h3>Moodle で使えるようにする</h3><div class="bd"><p>Moodle を開いて、さっきと同じマークから許可します。</p><div class="figs"><figure class="fg "><figcaption>① Moodle で、アドレスバーの左のマークを押す</figcaption><div class="sc" aria-hidden="true"><div class="ibar"><i>‹</i><div class="adr"><i class="hit ic"><svg class="pz" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 11h-1.5V7a2 2 0 0 0-2-2h-4V3.500a2.500 2.500 0 0 0-5 0V5h-4a2 2 0 0 0-2 2v3.800H3a2.700 2.700 0 0 1 0 5.400H1.500V20a2 2 0 0 0 2 2h3.800v-1.500a2.700 2.700 0 0 1 5.400 0V22h3.800a2 2 0 0 0 2-2v-4H20a2.500 2.500 0 0 0 0-5z"/></svg></i><span>md.kumamoto-u.ac.jp</span><i>↻</i></div></div></div></figure><figure class="fg "><figcaption>② 「Userscripts」を押して「常に許可」。もう一度聞かれたら「このWebサイトで常に許可」</figcaption><div class="sc" aria-hidden="true"><div class="al"><b>“Userscripts” が “md.kumamoto-u.ac.jp” へのアクセスを求めています</b><span class="hit">常に許可</span><span>許可しない</span></div></div></figure></div><a class="file" href="https://md.kumamoto-u.ac.jp/my/" target="_blank" rel="noopener">Moodle を開く</a><button type="button" class="nx">できた。次へ</button></div></li>
+      <li><h3>Moodle を開き直す</h3><div class="bd"><div class="figs"><figure class="fg ok"><figcaption>こうなれば完了</figcaption><div class="sc" aria-hidden="true"><div class="hd"><svg class="lm" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="24" y="1" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="1" y="12.5" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="12.5" y="24" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="24" y="24" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="12.5" y="1" width="9" height="20.5" rx="2.5" fill="#c2410c"/><rect x="24" y="12.5" width="9" height="9" rx="2.5" fill="#f58a1f"/><rect x="1" y="24" width="9" height="9" rx="2.5" fill="#f58a1f"/></svg><svg class="lw" viewBox="0 0 164 41" aria-hidden="true"><g fill="none" stroke="#c2410c" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(0 0)" d="M15 4C13 12 9 18 4 22M13.5 10H34C32 24 24 33 11 37"/><path transform="translate(41 0)" d="M4 9H36C32 18 27 23 20 28M12.5 20.5L25 36"/><path transform="translate(82 0)" d="M6 9H34V35M5 35H34"/><path transform="translate(123 0)" d="M4 9H36C32 18 27 23 20 28M12.5 20.5L25 36"/></g><rect x="87.5" y="16.8" width="10.5" height="10.5" rx="3" fill="#f58a1f"/></svg></div><div class="tt"><i></i><i></i><i></i><i class="a"></i><i></i><i></i><i class="b"></i><i></i><i class="c"></i><i></i></div></div></figure></div><p>左上が<b>クマコマのロゴ</b>になれば完了です。「時間割を登録する」を押して、自分の授業を入れましょう。</p><details class="hp"><summary>うまくいかないとき</summary><p><b>見た目が変わらない</b><br>もう一度アドレスバーの左のマーク →「Userscripts」を開きます。「クマコマ」が出ていて、色がついていればオンです。オンなのに変わらなければ、Safari のタブを閉じて Moodle を開き直してください。プライベートブラウズでは動かないことがあります。</p><p><b>許可を聞かれなかった</b><br>「設定」→「アプリ」→「Safari」→「機能拡張」→「Userscripts」の下のほうで、md.kumamoto-u.ac.jp を「許可」にしてください。</p></details></div></li>
     </ol>
   </div>
-
   <div class="panel" role="tabpanel" id="p-mac" aria-labelledby="t-mac">
-    <ol>
-      <li>App Store で無料の <a href="https://apps.apple.com/jp/app/userscripts/id1463298887">Userscripts</a> を入れて、一度開く</li>
-      <li>Safari の「設定」→「機能拡張」で「Userscripts」にチェックを入れる</li>
-      <li>下のボタンでクマコマのファイルを開く<a class="file" href="kumakoma.user.js">クマコマのファイルを開く</a><span class="note">英語の文字がたくさん出れば合っています</span></li>
-      <li>その画面のまま、アドレスバーの近くの Userscripts のアイコンを押し、出てきた案内から入れる</li>
-      <li><a href="https://md.kumamoto-u.ac.jp/my/">Moodle</a> を開き、同じアイコンから「このWebサイトで常に許可」を選んで、開き直す</li>
+    <p class="state">Mac の Safari で進めてください。</p>
+    <ol class="steps">
+      <li><h3>アプリ「Userscripts」を入れる</h3><div class="bd"><p>無料です。クマコマを Safari で動かすために使います。</p><div class="figs"><figure class="fg "><figcaption>「入手」を押す</figcaption><div class="sc" aria-hidden="true"><div class="rw"><i class="ap">&lt;/&gt;</i><span><b>Userscripts</b><small>Justin Wasack</small></span><em class="pill hit">入手</em></div></div></figure></div><a class="file" href="https://apps.apple.com/jp/app/userscripts/id1463298887" target="_blank" rel="noopener">App Store を開く</a><p class="key">入れたら、<b>一度だけ開いて</b>、すぐ閉じます。</p><button type="button" class="nx">できた。次へ</button></div></li>
+      <li><h3>Safari で使えるようにする</h3><div class="bd"><p>画面の一番上の「Safari」→「設定」→「機能拡張」を開きます。</p><div class="figs"><figure class="fg "><figcaption>「Userscripts」にチェックを入れる</figcaption><div class="sc" aria-hidden="true"><div class="rw ln hit"><span>Userscripts</span><i class="ck">✓</i></div></div></figure></div><details class="hp"><summary>うまくいかないとき</summary><p><b>「機能拡張」に出てこない</b><br>Userscripts のアプリを一度開いてから、Safari を終了して開き直してください。</p></details><button type="button" class="nx">できた。次へ</button></div></li>
+      <li><h3>クマコマを入れる</h3><div class="bd"><p><b>先に下の絵を見てから</b>、最後のボタンを押してください。</p><div class="figs"><figure class="fg "><figcaption>① 英語の文字がたくさん出たら、アドレスバーの近くの「&lt;/&gt;」を押す</figcaption><div class="sc" aria-hidden="true"><div class="tb"><i class="hit ic">&lt;/&gt;</i><span>by-shiro3.github.io</span></div><div class="js">// ==UserScript==<br>// @name クマコマ</div></div></figure><figure class="fg "><figcaption>② 許可を聞かれたら「常に許可」</figcaption><div class="sc" aria-hidden="true"><div class="al"><b>“Userscripts” が “by-shiro3.github.io” へのアクセスを求めています</b><span class="hit">常に許可</span><span>許可しない</span></div></div></figure><figure class="fg "><figcaption>③ 黄色い所の「Click to install」を押す</figcaption><div class="sc" aria-hidden="true"><div class="pop"><div class="yl hit">Userscript Detected: <u>Click to install</u></div><div class="gy">No matched userscripts</div></div></div></figure><figure class="fg "><figcaption>④ 下の「Install」を押す</figcaption><div class="sc" aria-hidden="true"><div class="pop"><b class="nm">クマコマ</b><div class="tw"><span>Cancel</span><span class="bl hit">Install</span></div></div></div></figure></div><a class="file" href="kumakoma.user.js" target="_blank" rel="noopener">クマコマのファイルを開く</a><details class="hp"><summary>うまくいかないとき</summary><p><b>「&lt;/&gt;」のマークがない</b><br>手順2でチェックが入っているか見てください。</p><p><b>「Click to install」が出ない</b><br>英語の文字のページを開いたまま押していますか。ページを読み込み直して、もう一度押してください。</p></details><button type="button" class="nx">できた。次へ</button></div></li>
+      <li><h3>Moodle を開く</h3><div class="bd"><p>Moodle で同じマークを押し、許可を聞かれたら「このWebサイトで常に許可」を選んで、ページを開き直します。</p><div class="figs"><figure class="fg ok"><figcaption>こうなれば完了</figcaption><div class="sc" aria-hidden="true"><div class="hd"><svg class="lm" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="24" y="1" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="1" y="12.5" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="12.5" y="24" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="24" y="24" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="12.5" y="1" width="9" height="20.5" rx="2.5" fill="#c2410c"/><rect x="24" y="12.5" width="9" height="9" rx="2.5" fill="#f58a1f"/><rect x="1" y="24" width="9" height="9" rx="2.5" fill="#f58a1f"/></svg><svg class="lw" viewBox="0 0 164 41" aria-hidden="true"><g fill="none" stroke="#c2410c" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(0 0)" d="M15 4C13 12 9 18 4 22M13.5 10H34C32 24 24 33 11 37"/><path transform="translate(41 0)" d="M4 9H36C32 18 27 23 20 28M12.5 20.5L25 36"/><path transform="translate(82 0)" d="M6 9H34V35M5 35H34"/><path transform="translate(123 0)" d="M4 9H36C32 18 27 23 20 28M12.5 20.5L25 36"/></g><rect x="87.5" y="16.8" width="10.5" height="10.5" rx="3" fill="#f58a1f"/></svg></div><div class="tt"><i></i><i></i><i></i><i class="a"></i><i></i><i></i><i class="b"></i><i></i><i class="c"></i><i></i></div></div></figure></div><a class="file" href="https://md.kumamoto-u.ac.jp/my/" target="_blank" rel="noopener">Moodle を開く</a><p>左上が<b>クマコマのロゴ</b>になれば完了です。「時間割を登録する」を押して、自分の授業を入れましょう。</p><details class="hp"><summary>うまくいかないとき</summary><p><b>見た目が変わらない</b><br>アドレスバーの近くのマークを押して、「クマコマ」がオンになっているか見てください。</p></details></div></li>
     </ol>
   </div>
-
   <div class="panel" role="tabpanel" id="p-chrome" aria-labelledby="t-chrome">
-    <p class="state">Windows でも Mac でも同じです。</p>
-    <ol>
-      <li><a href="https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo">Tampermonkey</a> を Chrome に追加する</li>
-      <li>Tampermonkey のアイコンを右クリック →「拡張機能を管理」→「ユーザー スクリプトを許可する」をオンにする<span class="note">ここを忘れると動きません。アイコンがないときは、パズルの形のボタンの中にあります</span></li>
-      <li>下のボタンを押し、出てきた画面で「インストール」を押す<a class="file" href="kumakoma.user.js">クマコマのファイルを開く</a></li>
-      <li><a href="https://md.kumamoto-u.ac.jp/my/">Moodle</a> を開き直す</li>
+    <p class="state">Windows でも Mac でも同じです。パソコンの Chrome で進めてください。</p>
+    <ol class="steps">
+      <li><h3>「Tampermonkey」を Chrome に追加する</h3><div class="bd"><p>無料の拡張機能です。クマコマを Chrome で動かすために使います。</p><div class="figs"><figure class="fg "><figcaption>① 「Chrome に追加」を押す</figcaption><div class="sc" aria-hidden="true"><div class="rw"><i class="ap dk">T</i><span><b>Tampermonkey</b></span><em class="pill hit">Chrome に追加</em></div></div></figure><figure class="fg "><figcaption>② 「拡張機能を追加」を押す</figcaption><div class="sc" aria-hidden="true"><div class="al"><b>「Tampermonkey」を追加しますか？</b><span class="hit">拡張機能を追加</span><span>キャンセル</span></div></div></figure></div><a class="file" href="https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo" target="_blank" rel="noopener">Tampermonkey のページを開く</a><button type="button" class="nx">できた。次へ</button></div></li>
+      <li><h3>スクリプトを許可する</h3><div class="bd"><p class="key"><b>ここを忘れると動きません。</b></p><p>下の文字をコピーして、Chrome の<b>アドレスバーに貼り付け</b>、Enter を押します。</p><div class="cp"><code>chrome://extensions/?id=dhdgffkkebhmkfjojejmpbldmpobfkfo</code><button type="button" data-copy="chrome://extensions/?id=dhdgffkkebhmkfjojejmpbldmpobfkfo">コピーする</button></div><div class="figs"><figure class="fg "><figcaption>「ユーザー スクリプトを許可する」をオンにする</figcaption><div class="sc" aria-hidden="true"><div class="rw ln hit"><span>ユーザー スクリプトを許可する</span><i class="sw"></i></div></div></figure></div><details class="hp"><summary>うまくいかないとき</summary><p><b>その文字が見つからない</b><br>右上のパズルのマーク → Tampermonkey の横の「⋮」→「拡張機能を管理」でも同じ画面が開きます。下のほうまで見てください。</p><p><b>やっぱりない</b><br>Chrome が古いかもしれません。右上の「⋮」→「ヘルプ」→「Google Chrome について」で新しくするか、<code>chrome://extensions</code> の右上の「デベロッパー モード」をオンにしてください。</p></details><button type="button" class="nx">できた。次へ</button></div></li>
+      <li><h3>クマコマを入れる</h3><div class="bd"><p>ボタンを押すと、Tampermonkey の画面が開きます。</p><div class="figs"><figure class="fg "><figcaption>「インストール」を押す</figcaption><div class="sc" aria-hidden="true"><div class="pop"><b class="nm">クマコマ</b><div class="tw"><span class="bl hit">インストール</span><span>キャンセル</span></div></div></div></figure></div><a class="file" href="kumakoma.user.js" target="_blank" rel="noopener">クマコマのファイルを開く</a><details class="hp"><summary>うまくいかないとき</summary><p><b>英語の文字だけが出る</b><br>Tampermonkey が入っていないか、オフになっています。手順1と2を見てください。</p></details><button type="button" class="nx">できた。次へ</button></div></li>
+      <li><h3>Moodle を開く</h3><div class="bd"><div class="figs"><figure class="fg ok"><figcaption>こうなれば完了</figcaption><div class="sc" aria-hidden="true"><div class="hd"><svg class="lm" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="24" y="1" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="1" y="12.5" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="12.5" y="24" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="24" y="24" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="12.5" y="1" width="9" height="20.5" rx="2.5" fill="#c2410c"/><rect x="24" y="12.5" width="9" height="9" rx="2.5" fill="#f58a1f"/><rect x="1" y="24" width="9" height="9" rx="2.5" fill="#f58a1f"/></svg><svg class="lw" viewBox="0 0 164 41" aria-hidden="true"><g fill="none" stroke="#c2410c" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(0 0)" d="M15 4C13 12 9 18 4 22M13.5 10H34C32 24 24 33 11 37"/><path transform="translate(41 0)" d="M4 9H36C32 18 27 23 20 28M12.5 20.5L25 36"/><path transform="translate(82 0)" d="M6 9H34V35M5 35H34"/><path transform="translate(123 0)" d="M4 9H36C32 18 27 23 20 28M12.5 20.5L25 36"/></g><rect x="87.5" y="16.8" width="10.5" height="10.5" rx="3" fill="#f58a1f"/></svg></div><div class="tt"><i></i><i></i><i></i><i class="a"></i><i></i><i></i><i class="b"></i><i></i><i class="c"></i><i></i></div></div></figure></div><a class="file" href="https://md.kumamoto-u.ac.jp/my/" target="_blank" rel="noopener">Moodle を開く</a><p>左上が<b>クマコマのロゴ</b>になれば完了です。「時間割を登録する」を押して、自分の授業を入れましょう。</p><details class="hp"><summary>うまくいかないとき</summary><p><b>見た目が変わらない</b><br>ほとんどの場合、手順2のオンにし忘れです。オンにしてから、Moodle を開き直してください。シークレットなどのウインドウでは動きません。</p></details></div></li>
     </ol>
   </div>
-
   <div class="panel" role="tabpanel" id="p-edge" aria-labelledby="t-edge">
-    <ol>
-      <li><a href="https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd">Tampermonkey</a> を Edge に追加する</li>
-      <li>アドレスバーに <code>edge://extensions</code> と入れて開き、「開発者モード」をオンにする<span class="note">Tampermonkey の「詳細」に「ユーザー スクリプトを許可する」があれば、それもオンにします</span></li>
-      <li>下のボタンを押し、出てきた画面で「インストール」を押す<a class="file" href="kumakoma.user.js">クマコマのファイルを開く</a></li>
-      <li><a href="https://md.kumamoto-u.ac.jp/my/">Moodle</a> を開き直す</li>
+    <p class="state">パソコンの Edge で進めてください。</p>
+    <ol class="steps">
+      <li><h3>「Tampermonkey」を Edge に追加する</h3><div class="bd"><p>無料の拡張機能です。クマコマを Edge で動かすために使います。</p><div class="figs"><figure class="fg "><figcaption>① 「インストール」を押す</figcaption><div class="sc" aria-hidden="true"><div class="rw"><i class="ap dk">T</i><span><b>Tampermonkey</b></span><em class="pill hit">インストール</em></div></div></figure><figure class="fg "><figcaption>② 「拡張機能の追加」を押す</figcaption><div class="sc" aria-hidden="true"><div class="al"><b>“Tampermonkey” を追加しますか？</b><span class="hit">拡張機能の追加</span><span>キャンセル</span></div></div></figure></div><a class="file" href="https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd" target="_blank" rel="noopener">Tampermonkey のページを開く</a><button type="button" class="nx">できた。次へ</button></div></li>
+      <li><h3>スクリプトを許可する</h3><div class="bd"><p class="key"><b>ここを忘れると動きません。</b></p><p>下の文字をコピーして、Edge の<b>アドレスバーに貼り付け</b>、Enter を押します。</p><div class="cp"><code>edge://extensions</code><button type="button" data-copy="edge://extensions">コピーする</button></div><div class="figs"><figure class="fg "><figcaption>① 「開発者モード」をオンにする</figcaption><div class="sc" aria-hidden="true"><div class="rw ln hit"><span>開発者モード</span><i class="sw"></i></div></div></figure><figure class="fg "><figcaption>② Tampermonkey の「詳細」に、これがあればオンにする</figcaption><div class="sc" aria-hidden="true"><div class="rw ln"><span>ユーザー スクリプトを許可する</span><i class="sw"></i></div></div></figure></div><details class="hp"><summary>うまくいかないとき</summary><p><b>「開発者モード」が見つからない</b><br>左側か、左上の「≡」の中にあります。</p></details><button type="button" class="nx">できた。次へ</button></div></li>
+      <li><h3>クマコマを入れる</h3><div class="bd"><p>ボタンを押すと、Tampermonkey の画面が開きます。</p><div class="figs"><figure class="fg "><figcaption>「インストール」を押す</figcaption><div class="sc" aria-hidden="true"><div class="pop"><b class="nm">クマコマ</b><div class="tw"><span class="bl hit">インストール</span><span>キャンセル</span></div></div></div></figure></div><a class="file" href="kumakoma.user.js" target="_blank" rel="noopener">クマコマのファイルを開く</a><details class="hp"><summary>うまくいかないとき</summary><p><b>英語の文字だけが出る</b><br>Tampermonkey が入っていないか、オフになっています。手順1と2を見てください。</p></details><button type="button" class="nx">できた。次へ</button></div></li>
+      <li><h3>Moodle を開く</h3><div class="bd"><div class="figs"><figure class="fg ok"><figcaption>こうなれば完了</figcaption><div class="sc" aria-hidden="true"><div class="hd"><svg class="lm" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="24" y="1" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="1" y="12.5" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="12.5" y="24" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="24" y="24" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="12.5" y="1" width="9" height="20.5" rx="2.5" fill="#c2410c"/><rect x="24" y="12.5" width="9" height="9" rx="2.5" fill="#f58a1f"/><rect x="1" y="24" width="9" height="9" rx="2.5" fill="#f58a1f"/></svg><svg class="lw" viewBox="0 0 164 41" aria-hidden="true"><g fill="none" stroke="#c2410c" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(0 0)" d="M15 4C13 12 9 18 4 22M13.5 10H34C32 24 24 33 11 37"/><path transform="translate(41 0)" d="M4 9H36C32 18 27 23 20 28M12.5 20.5L25 36"/><path transform="translate(82 0)" d="M6 9H34V35M5 35H34"/><path transform="translate(123 0)" d="M4 9H36C32 18 27 23 20 28M12.5 20.5L25 36"/></g><rect x="87.5" y="16.8" width="10.5" height="10.5" rx="3" fill="#f58a1f"/></svg></div><div class="tt"><i></i><i></i><i></i><i class="a"></i><i></i><i></i><i class="b"></i><i></i><i class="c"></i><i></i></div></div></figure></div><a class="file" href="https://md.kumamoto-u.ac.jp/my/" target="_blank" rel="noopener">Moodle を開く</a><p>左上が<b>クマコマのロゴ</b>になれば完了です。「時間割を登録する」を押して、自分の授業を入れましょう。</p><details class="hp"><summary>うまくいかないとき</summary><p><b>見た目が変わらない</b><br>ほとんどの場合、手順2のオンにし忘れです。オンにしてから、Moodle を開き直してください。シークレットなどのウインドウでは動きません。</p></details></div></li>
     </ol>
   </div>
-
   <div class="panel" role="tabpanel" id="p-android" aria-labelledby="t-android">
-    <p class="state">Android の Chrome では動かないので、Firefox を使います。</p>
-    <ol>
-      <li>Google Play で Firefox を入れる</li>
-      <li>Firefox で <a href="https://addons.mozilla.org/ja/firefox/addon/tampermonkey/">Tampermonkey</a> を開いて追加する</li>
-      <li>このページを Firefox で開いて下のボタンを押し、「インストール」を押す<a class="file" href="kumakoma.user.js">クマコマのファイルを開く</a></li>
-      <li>Firefox で <a href="https://md.kumamoto-u.ac.jp/my/">Moodle</a> を開く</li>
+    <p class="state">Android では Firefox を使います。Chrome では動きません。</p>
+    <ol class="steps">
+      <li><h3>「Firefox」を入れる</h3><div class="bd"><p>無料のブラウザです。</p><div class="figs"><figure class="fg "><figcaption>「インストール」を押す</figcaption><div class="sc" aria-hidden="true"><div class="rw"><i class="ap fx">F</i><span><b>Firefox</b><small>Mozilla</small></span><em class="pill hit">インストール</em></div></div></figure></div><a class="file" href="https://play.google.com/store/apps/details?id=org.mozilla.firefox" target="_blank" rel="noopener">Google Play を開く</a><button type="button" class="nx">できた。次へ</button></div></li>
+      <li><h3>このページを Firefox で開く</h3><div class="bd"><p>下のアドレスをコピーして、Firefox の<b>アドレスバーに貼り付け</b>て開きます。ここから先は、Firefox で進めてください。</p><div class="cp"><code>https://by-shiro3.github.io/kumakoma/#install</code><button type="button" data-copy="https://by-shiro3.github.io/kumakoma/#install">コピーする</button></div><button type="button" class="nx">できた。次へ</button></div></li>
+      <li><h3>「Tampermonkey」を追加する</h3><div class="bd"><p>無料の拡張機能です。</p><div class="figs"><figure class="fg "><figcaption>① 「Firefox へ追加」を押す</figcaption><div class="sc" aria-hidden="true"><div class="rw"><i class="ap dk">T</i><span><b>Tampermonkey</b></span></div><div class="wd hit">Firefox へ追加</div></div></figure><figure class="fg "><figcaption>② 「追加」を押す</figcaption><div class="sc" aria-hidden="true"><div class="al"><b>Tampermonkey を追加しますか？</b><span class="hit">追加</span><span>キャンセル</span></div></div></figure></div><a class="file" href="https://addons.mozilla.org/ja/firefox/addon/tampermonkey/" target="_blank" rel="noopener">Tampermonkey のページを開く</a><button type="button" class="nx">できた。次へ</button></div></li>
+      <li><h3>クマコマを入れる</h3><div class="bd"><p>ボタンを押すと、Tampermonkey の画面が開きます。</p><div class="figs"><figure class="fg "><figcaption>「インストール」を押す</figcaption><div class="sc" aria-hidden="true"><div class="pop"><b class="nm">クマコマ</b><div class="tw"><span class="bl hit">インストール</span><span>キャンセル</span></div></div></div></figure></div><a class="file" href="kumakoma.user.js" target="_blank" rel="noopener">クマコマのファイルを開く</a><details class="hp"><summary>うまくいかないとき</summary><p><b>英語の文字だけが出る</b><br>Firefox で開いているか、Tampermonkey が入っているかを見てください。</p></details><button type="button" class="nx">できた。次へ</button></div></li>
+      <li><h3>Firefox で Moodle を開く</h3><div class="bd"><div class="figs"><figure class="fg ok"><figcaption>こうなれば完了</figcaption><div class="sc" aria-hidden="true"><div class="hd"><svg class="lm" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="24" y="1" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="1" y="12.5" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="12.5" y="24" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="24" y="24" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="12.5" y="1" width="9" height="20.5" rx="2.5" fill="#c2410c"/><rect x="24" y="12.5" width="9" height="9" rx="2.5" fill="#f58a1f"/><rect x="1" y="24" width="9" height="9" rx="2.5" fill="#f58a1f"/></svg><svg class="lw" viewBox="0 0 164 41" aria-hidden="true"><g fill="none" stroke="#c2410c" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(0 0)" d="M15 4C13 12 9 18 4 22M13.5 10H34C32 24 24 33 11 37"/><path transform="translate(41 0)" d="M4 9H36C32 18 27 23 20 28M12.5 20.5L25 36"/><path transform="translate(82 0)" d="M6 9H34V35M5 35H34"/><path transform="translate(123 0)" d="M4 9H36C32 18 27 23 20 28M12.5 20.5L25 36"/></g><rect x="87.5" y="16.8" width="10.5" height="10.5" rx="3" fill="#f58a1f"/></svg></div><div class="tt"><i></i><i></i><i></i><i class="a"></i><i></i><i></i><i class="b"></i><i></i><i class="c"></i><i></i></div></div></figure></div><a class="file" href="https://md.kumamoto-u.ac.jp/my/" target="_blank" rel="noopener">Moodle を開く</a><p>左上が<b>クマコマのロゴ</b>になれば完了です。「時間割を登録する」を押して、自分の授業を入れましょう。</p><details class="hp"><summary>うまくいかないとき</summary><p><b>見た目が変わらない</b><br>Chrome で開いていませんか。Firefox で開いてください。</p></details></div></li>
     </ol>
   </div>
+  <p class="note">絵は目安です。端末の版によって、少し違うことがあります。</p>
 
   <details class="faq" lang="en"><summary>In English</summary>
     <p>Kumakoma makes Kumamoto University's Moodle easier to read: a timetable, deadlines in order, a calendar, and course pages sorted by date. If your Moodle is set to English, Kumakoma is in English too. Course and assignment names stay as your teachers wrote them. <a href="demo.html?lang=en">Try the demo</a></p>
-    <p><b>iPhone, iPad, Mac (Safari, iOS 16.4 or later)</b><br>1. Install <a href="https://apps.apple.com/jp/app/userscripts/id1463298887">Userscripts</a> (free) and open it once.<br>2. Turn it on in the Safari extension settings.<br>3. Open <a href="kumakoma.user.js">the Kumakoma file</a> in Safari. On that page, open Userscripts from the address bar and tap the install message.<br>4. Open <a href="https://md.kumamoto-u.ac.jp/my/">Moodle</a>, open Userscripts again, always allow it on this site, then reload.</p>
-    <p><b>Chrome, Edge (Windows, Mac)</b><br>1. Add Tampermonkey (<a href="https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo">Chrome</a>, <a href="https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd">Edge</a>).<br>2. On its extension page, turn on “Allow User Scripts”. In Edge, turn on “Developer mode” as well.<br>3. Open <a href="kumakoma.user.js">the Kumakoma file</a> and press “Install”.<br>4. Reload <a href="https://md.kumamoto-u.ac.jp/my/">Moodle</a>.</p>
+    <p><b>iPhone, iPad, Mac (Safari, iOS 16.4 or later)</b><br>1. Install <a href="https://apps.apple.com/jp/app/userscripts/id1463298887">Userscripts</a> (free) and <b>open the app once</b>, then close it.<br>2. Turn it on. iPhone: Settings → Apps → Safari → Extensions → Userscripts. Mac: Safari → Settings → Extensions.<br>3. Open <a href="kumakoma.user.js">the Kumakoma file</a> in Safari. You will see a page of code. On that page, press the button at the end of the address bar, choose Userscripts, press the yellow “Tap to install” (“Click to install” on Mac), then “Install”. If you are asked for permission, choose “Always Allow”.<br>4. Open <a href="https://md.kumamoto-u.ac.jp/my/">Moodle</a>, open Userscripts again, always allow it on this site, then reload. When the logo at the top left changes to Kumakoma, you are done.</p>
+    <p><b>Chrome, Edge (Windows, Mac)</b><br>1. Add Tampermonkey (<a href="https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo">Chrome</a>, <a href="https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd">Edge</a>).<br>2. <b>Do not skip this.</b> Right-click the Tampermonkey icon → Manage extension → turn on “Allow User Scripts”. In Edge, open <code>edge://extensions</code> and turn on “Developer mode” as well.<br>3. Open <a href="kumakoma.user.js">the Kumakoma file</a> and press “Install”.<br>4. Reload <a href="https://md.kumamoto-u.ac.jp/my/">Moodle</a>.</p>
     <p><b>Android (Firefox only)</b><br>1. Add <a href="https://addons.mozilla.org/en-US/firefox/addon/tampermonkey/">Tampermonkey</a> to Firefox.<br>2. Open <a href="kumakoma.user.js">the Kumakoma file</a> in Firefox and press “Install”.<br>3. Open <a href="https://md.kumamoto-u.ac.jp/my/">Moodle</a> in Firefox.</p>
     <p>This is an unofficial tool made by a student. It is not connected with Kumamoto University or Moodle. It never submits anything for you. It connects only to Moodle and, once a day at most, to GitHub to check for a new version. Your grades and timetable are never sent.</p>
   </details>
@@ -328,7 +368,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);padding:30px 0 56px;colo
 <section>
   <h2>困ったとき</h2>
   <div class="faq">
-  <details><summary>Moodle の見た目が変わらない</summary><p>拡張機能がオンか、md.kumamoto-u.ac.jp で許可されているかを見てください。Chrome では「ユーザー スクリプトを許可する」の入れ忘れが多いです。</p></details>
+  <details><summary>Moodle の見た目が変わらない</summary><p>拡張機能がオンか、md.kumamoto-u.ac.jp で許可されているかを見てください。入れ方の最後の手順にある「うまくいかないとき」に、端末ごとの直し方があります。</p></details>
   <details><summary>表示がおかしい、すぐ元に戻したい</summary><p>Userscripts か Tampermonkey でクマコマをオフにして Moodle を開き直すと、元の画面に戻ります。</p></details>
   <details><summary>やめたい</summary><p>Userscripts か Tampermonkey からクマコマを削除してください。Moodle の中身には影響しません。</p></details>
   <details><summary>不具合を知らせたい</summary><p>Instagram の shiro3 へ、端末・ブラウザ・ページの一番下に出る「クマコマ」の番号を添えて送ってください。成績や名前が写った画像は送らないでください。</p></details>
@@ -363,6 +403,35 @@ footer{margin-top:96px;border-top:1px solid var(--line);padding:30px 0 56px;colo
     });
   });
   show(ios ? 'iphone' : android ? 'android' : /Edg\//.test(ua) ? 'edge' : /Chrome\//.test(ua) ? 'chrome' : /Macintosh/.test(ua) ? 'mac' : 'chrome');
+  // 手順は1つずつ開く。どこまで進んだかは、この端末の中にだけ覚えておく
+  document.body.classList.add('js');
+  const mem = (k, v) => { try { if (v === undefined) return +localStorage.getItem('km:step:' + k) || 0; localStorage.setItem('km:step:' + k, v); } catch { /* なし */ } return 0; };
+  names.forEach((k) => {
+    const li = [...document.querySelectorAll('#p-' + k + ' .steps>li')];
+    let at = Math.min(mem(k), li.length - 1);
+    const paint = (n, move) => {
+      li.forEach((x, i) => { x.classList.toggle('on', i === n); x.classList.toggle('dn', i < at); x.querySelector('h3').setAttribute('aria-expanded', i === n); });
+      if (move && li[n]) li[n].scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+    };
+    li.forEach((x, i) => {
+      const h = x.querySelector('h3');
+      const flip = () => paint(x.classList.contains('on') ? -1 : i);
+      h.tabIndex = 0; h.setAttribute('role', 'button');
+      h.addEventListener('click', flip);
+      h.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+      const nx = x.querySelector('.nx');
+      if (nx) nx.addEventListener('click', () => { at = Math.max(at, i + 1); mem(k, at); paint(i + 1, true); });
+    });
+    paint(at);
+  });
+  for (const b of document.querySelectorAll('[data-copy]')) {
+    b.addEventListener('click', async () => {
+      const code = b.parentElement.querySelector('code');
+      try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'コピーしました'; }
+      catch { getSelection().selectAllChildren(code); b.textContent = '長押しでコピー'; }
+      setTimeout(() => { b.textContent = 'コピーする'; }, 2500);
+    });
+  }
   // パソコンでは、このページの中で見本を動かす
   const play = document.getElementById('play');
   play.addEventListener('click', (e) => {
@@ -392,11 +461,17 @@ footer{margin-top:96px;border-top:1px solid var(--line);padding:30px 0 56px;colo
       else put(`最新の版です（${mine[0]}）`, 'このまま使ってください。', false);
     }).catch(() => put('確認できませんでした', '少し待ってから、もう一度開いてください。', false));
   }
-  // Instagram などの中の画面や、iPhone の Safari 以外では入れられない
-  const box = document.getElementById('inapp');
-  const say = (t) => { box.textContent = t; box.classList.add('on'); };
-  if (/Instagram|FBAN|FBAV|Line\//.test(ua)) say(`この画面からは入れられません。右上の「…」などのメニューから「${android ? 'ブラウザで開く」を選び、Firefox' : 'ブラウザで開く」を選び、Safari'} で開いてください。`);
-  else if (ios && /CriOS|FxiOS|EdgiOS|GSA\//.test(ua)) say('iPhone では Safari が必要です。このページを Safari で開いてください。');
+  // Instagram などの中の画面や、iPhone の Safari 以外では入れられない。上と、手順の前の両方で知らせる
+  const say = (short, t, p) => {
+    const box = document.getElementById('inapp');
+    box.textContent = short; box.classList.add('on');
+    document.getElementById('out-t').textContent = t;
+    document.getElementById('out-p').textContent = p;
+    document.getElementById('out').hidden = false;
+  };
+  const app = android ? 'Firefox' : 'Safari';
+  if (/Instagram|FBAN|FBAV|Line\//.test(ua)) say(`入れるときは ${app} で開いてください`, `先に、このページを ${app} で開いてください`, `今の画面（Instagram や LINE の中）からは入れられません。下のアドレスをコピーして、${app} のアドレスバーに貼り付けてください。${android ? 'Firefox がない人は、下の手順1で入れられます。' : ''}`);
+  else if (ios && /CriOS|FxiOS|EdgiOS|GSA\//.test(ua)) say('入れるときは Safari で開いてください', '先に、このページを Safari で開いてください', 'iPhone では、Safari だけで使えます。下のアドレスをコピーして、Safari のアドレスバーに貼り付けてください。');
 })();
 </script>
 </body>
