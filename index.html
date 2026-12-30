@@ -231,7 +231,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);padding:30px 0 56px;colo
 <div class="wrap">
 <section id="install">
   <h2>入れ方</h2>
-  <p class="h2p">使っているものを選んでください。Moodle を日本語で表示している人向けです。</p>
+  <p class="h2p">使っているものを選んでください。</p>
   <div class="tabs" role="tablist" aria-label="使っているもの">
     <button role="tab" id="t-iphone" aria-controls="p-iphone">iPhone・iPad</button>
     <button role="tab" id="t-mac" aria-controls="p-mac">Mac の Safari</button>
@@ -290,12 +290,20 @@ footer{margin-top:96px;border-top:1px solid var(--line);padding:30px 0 56px;colo
       <li>Firefox で <a href="https://md.kumamoto-u.ac.jp/my/">Moodle</a> を開く</li>
     </ol>
   </div>
+
+  <details class="faq" lang="en"><summary>In English</summary>
+    <p>Kumakoma makes Kumamoto University's Moodle easier to read: a timetable, deadlines in order, a calendar, and course pages sorted by date. If your Moodle is set to English, Kumakoma is in English too. Course and assignment names stay as your teachers wrote them. <a href="demo.html?lang=en">Try the demo</a></p>
+    <p><b>iPhone, iPad, Mac (Safari, iOS 16.4 or later)</b><br>1. Install <a href="https://apps.apple.com/jp/app/userscripts/id1463298887">Userscripts</a> (free) and open it once.<br>2. Turn it on in the Safari extension settings.<br>3. Open <a href="kumakoma.user.js">the Kumakoma file</a> in Safari. On that page, open Userscripts from the address bar and tap the install message.<br>4. Open <a href="https://md.kumamoto-u.ac.jp/my/">Moodle</a>, open Userscripts again, always allow it on this site, then reload.</p>
+    <p><b>Chrome, Edge (Windows, Mac)</b><br>1. Add Tampermonkey (<a href="https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo">Chrome</a>, <a href="https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd">Edge</a>).<br>2. On its extension page, turn on “Allow User Scripts”. In Edge, turn on “Developer mode” as well.<br>3. Open <a href="kumakoma.user.js">the Kumakoma file</a> and press “Install”.<br>4. Reload <a href="https://md.kumamoto-u.ac.jp/my/">Moodle</a>.</p>
+    <p><b>Android (Firefox only)</b><br>1. Add <a href="https://addons.mozilla.org/en-US/firefox/addon/tampermonkey/">Tampermonkey</a> to Firefox.<br>2. Open <a href="kumakoma.user.js">the Kumakoma file</a> in Firefox and press “Install”.<br>3. Open <a href="https://md.kumamoto-u.ac.jp/my/">Moodle</a> in Firefox.</p>
+    <p>This is an unofficial tool made by a student. It is not connected with Kumamoto University or Moodle. It never submits anything for you. It connects only to Moodle and, once a day at most, to GitHub to check for a new version. Your grades and timetable are never sent.</p>
+  </details>
 </section>
 
 <div class="two">
 <section>
   <h2>動作の確認</h2>
-  <p class="h2p">今の版は 0.21.0（試用版）です。実機で確かめた端末を書いています。</p>
+  <p class="h2p">今の版は 0.23.0（試用版）です。実機で確かめた端末を書いています。</p>
   <table class="chk">
     <tr><th>iPhone の Safari</th><td class="ok">0.20.0 で確認ずみ</td></tr>
     <tr><th>Mac の Safari</th><td>まだ</td></tr>
@@ -307,7 +315,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);padding:30px 0 56px;colo
 <section>
   <h2>安心して使うために</h2>
   <ul class="safe">
-    <li>通信する相手は熊大の Moodle だけ。成績や時間割を作者に送りません。「更新を確認」を押したときだけ、このページが開きます。</li>
+    <li>成績や時間割を作者に送りません。通信する相手は、熊大の Moodle と、新しい版を調べるための GitHub（このページの置き場所）だけです。調べるのは Home を開いたときに1日1回までで、Moodle の中身は送りません。</li>
     <li>提出や、小テスト・アンケートの回答を代わりにすることはありません。</li>
     <li>時間割は、自分のブラウザの中にだけ保存されます。</li>
     <li>締切は目安です。大事なものは授業のページでも確かめてください。</li>
@@ -324,8 +332,8 @@ footer{margin-top:96px;border-top:1px solid var(--line);padding:30px 0 56px;colo
   <details><summary>表示がおかしい、すぐ元に戻したい</summary><p>Userscripts か Tampermonkey でクマコマをオフにして Moodle を開き直すと、元の画面に戻ります。</p></details>
   <details><summary>やめたい</summary><p>Userscripts か Tampermonkey からクマコマを削除してください。Moodle の中身には影響しません。</p></details>
   <details><summary>不具合を知らせたい</summary><p>Instagram の shiro3 へ、端末・ブラウザ・ページの一番下に出る「クマコマ」の番号を添えて送ってください。成績や名前が写った画像は送らないでください。</p></details>
-  <details><summary>新しい版にしたい</summary><p>Moodle のページの一番下にある「更新を確認」を押すと、新しい版があるかわかります。Safari（iPhone・Mac）では自動で新しくならないので、ときどき見てください。入れ直しても、時間割は残ります。</p></details>
-  <details><summary>Moodle を英語で表示している</summary><p>日本語の表示に合わせて作っているので、締切の名前や、小テストを終えたかどうかが正しく出ないことがあります。日本語の表示に変えて使ってください。</p></details>
+  <details><summary>新しい版にしたい</summary><p>Moodle のページの一番下にある「更新を確認」を押すと、いつでも新しい版があるかわかります。新しい版が出ると、Home の上にもお知らせが出ます。Safari（iPhone・Mac）では自動で新しくならないので、お知らせの「更新する」から入れ直してください。入れ直しても、時間割は残ります。</p></details>
+  <details><summary>Moodle を英語で表示している</summary><p>クマコマの文字も英語で出ます。授業や課題の名前は、先生が書いたまま出ます。</p></details>
   <details><summary>急に動かなくなった</summary><p>大学側の Moodle が変わると、動かなくなることがあります。直した版が出るまでは、クマコマをオフにして元の画面で使ってください。</p></details>
   </div>
 </section>

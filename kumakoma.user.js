@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         クマコマ
 // @namespace    kumakoma
-// @version      0.21.0
+// @version      0.23.0
 // @description  熊大の Moodle を見やすくする非公式ツール（時間割・提出物・カレンダー・日付順のコースページ）
 // @author       shiro3
 // @homepageURL  https://by-shiro3.github.io/kumakoma/
@@ -21,10 +21,203 @@
   window.__moodlePlus = true;
 
   const ROOT = location.origin;
-  const DAYS = ['月', '火', '水', '木', '金', '土'];
-  const isPhone = () => matchMedia('(max-width:700px)').matches;
-  const WEEK = '日月火水木金土';
 
+  // ---------- 言語 ----------
+  // Moodle を英語（日本語以外）で表示している人には、クマコマの文字も英語で出す。鍵は日本語の文そのもの。{0} には値が入る
+  let en = false;
+  const EN = {
+    '期限切れ': 'Overdue',
+    'あと{0}分': '{0} min left',
+    'あと{0}時間': '{0}h left',
+    'あと{0}日': '{0}d left',
+    '{0}分後に公開': 'Opens in {0} min',
+    '{0}時間後に公開': 'Opens in {0}h',
+    '{0}日後に公開': 'Opens in {0}d',
+    '受付終了': 'Closed',
+    '（相互評価）': ' (peer assessment)',
+    '今日 {0}': 'Today, {0}',
+    '明日 {0}': 'Tomorrow, {0}',
+    '一覧に戻す': 'Put back on the list',
+    '一覧から消す（あとで戻せます）': 'Hide from the list (you can put it back)',
+    '一覧から消す': 'Hide from the list',
+    '{0} を{1}': '{0}: {1}',
+    '戻す': 'Undo',
+    'ほか{0}件': '{0} more',
+    '近い締切なし': 'No upcoming deadlines',
+    '期限切れ（{0}）': 'Overdue ({0})',
+    '受付終了（{0}）': 'Closed ({0})',
+    '先の予定（{0}）': 'Later ({0})',
+    '提出済みなら、開くと消えます。× でも消せます': 'Already submitted? Open it once and it goes away. × also hides it.',
+    '公開前（{0}）': 'Not open yet ({0})',
+    '消したもの（{0}）': 'Hidden ({0})',
+    '提出物（期限順）': 'Deadlines',
+    '提出物': 'Deadlines',
+    '最新の状態を読み込む': 'Load the latest',
+    '更新': 'Refresh',
+    '読み込み中…': 'Loading…',
+    '予定': 'Event',
+    'カレンダー　{0}〜{1}': 'Calendar {0} – {1}',
+    '前の4週間': 'Previous 4 weeks',
+    '今週': 'This week',
+    '次の4週間': 'Next 4 weeks',
+    '読み込めませんでした': 'Could not load',
+    '予定なし': 'No events',
+    '他{0}件': '{0} more',
+    '色付き：提出できる　赤線：期限切れ　灰色：対応済み・不要': 'Coloured: to do / Red line: overdue / Grey: done or not needed',
+    'コース': 'Course',
+    '時間割をコピーしました。メモ帳などに貼って保管してください。': 'Timetable copied. Paste it into a notes app to keep it.',
+    '下の文字を全部コピーして保管してください': 'Copy all of the text below and keep it',
+    'コピーしておいたバックアップを貼り付けてください': 'Paste the backup you copied',
+    '読み込めませんでした。コピーした文字をそのまま貼り付けてください。': 'Could not read it. Please paste the copied text exactly as it was.',
+    '時間割 ': 'Timetable ',
+    '学期': 'Term',
+    '時間割 {0}': 'Timetable {0}',
+    '完了': 'Done',
+    '編集': 'Edit',
+    '他の学期も選ぶ': 'Show other terms',
+    '時間割をテキストとしてコピーします。メモ帳などに貼って保管できます': 'Copies the timetable as text so you can keep it in a notes app',
+    'バックアップ': 'Back up',
+    '復元': 'Restore',
+    '{0}曜{1}限': '{0}, period {1}',
+    '学期の印がないもの': 'No term shown',
+    '曜日': 'Day',
+    '{0}限': 'Period {0}',
+    '授業を読み込めませんでした。ページを開き直してください': 'Could not load your courses. Please reopen the page.',
+    '新しい学期です。{0}の時間割を登録してください。': 'A new term has started. Set up your timetable for {0}.',
+    '一度登録すると、ここから授業を開けます。': 'Set it up once, then open your courses from here.',
+    '時間割を登録する': 'Set up timetable',
+    '時間割外（{0}）・その他（{1}）': 'Not in timetable ({0}) / Other ({1})',
+    'その他（{0}）': 'Other ({0})',
+    '期限切れ{0}': '{0} overdue',
+    '{0}他{1}件': '{0}{1} more',
+    'Homeで見る →': 'See on Home →',
+    'コースカテゴリ': 'Course categories',
+    '課題': 'Assignment',
+    '小テスト': 'Quiz',
+    'ファイル': 'File',
+    'フォルダ': 'Folder',
+    'リンク': 'Link',
+    'ページ': 'Page',
+    '掲示板': 'Forum',
+    'アンケート': 'Survey',
+    '投票': 'Choice',
+    'レッスン': 'Lesson',
+    '教材': 'Materials',
+    'ワークショップ': 'Workshop',
+    '用語集': 'Glossary',
+    '外部ツール': 'External tool',
+    '資料': 'Material',
+    '動画など': 'Video, etc.',
+    '説明': 'Description',
+    'その他': 'Other',
+    '昨日': 'Yesterday',
+    '授業・課題・資料の名前': 'Course, assignment or file name',
+    '検索': 'Search',
+    '言葉を入力してください': 'Type something to search',
+    '授業': 'Courses',
+    '資料・課題': 'Materials',
+    '見つかりません': 'Nothing found',
+    '本文も探す': 'Search inside pages too',
+    '検索中…': 'Searching…',
+    '本文': 'Inside pages',
+    '本文にもありません': 'Nothing found inside pages',
+    '検索できませんでした': 'Search failed',
+    '締切 {0}': 'Due {0}',
+    '公開 {0}': 'Opens {0}',
+    '締切': 'Deadlines',
+    '公開': 'Opening',
+    '教材の更新': 'Materials',
+    '変更': 'Changed',
+    '追加': 'Added',
+    '提出・採点': 'Submission / grade',
+    '提出しました': 'Submitted',
+    '提出': 'Submissions',
+    'すべて': 'All',
+    '（{0}件）': ' ({0})',
+    '通知の種類': 'Type of notification',
+    '通知なし': 'No notifications',
+    'すべて既読': 'Mark all as read',
+    '過去の通知': 'Past notifications',
+    '（名前なし）': '(no name)',
+    '自分: ': 'You: ',
+    'メッセージなし': 'No messages',
+    'プロフィール': 'Profile',
+    '成績一覧': 'Grades',
+    '自分のファイル': 'My files',
+    'ログアウト': 'Log out',
+    '通知': 'Notifications',
+    'メッセージ': 'Messages',
+    '自分のメニュー': 'My menu',
+    '（新着{0}件）': ' ({0} new)',
+    '閉じる': 'Close',
+    '読み込めません。開き直してください': 'Could not load. Please open it again.',
+    '← 一覧': '← All messages',
+    '設定': 'Preferences',
+    '隠す': 'Hide',
+    'ほかの項目': 'More',
+    'クマコマ（Homeへ）': 'Kumakoma (go to Home)',
+    '今日': 'Today',
+    'Homeへ': 'Go to Home',
+    'クマコマ {0}（非公式）': 'Kumakoma {0} (unofficial)',
+    '更新を確認': 'Check for updates',
+    '新しい版があります': 'A new version is out',
+    '更新する': 'Update',
+    'この版のお知らせを消す': 'Hide this notice',
+    '元の{0}': 'Original: {0}',
+    '元の画面': 'Original page',
+    '元の画面を隠す': 'Hide original page',
+    'マイコース': 'My courses',
+    'ダッシュボード': 'Dashboard',
+    '更新できませんでした。前回の内容です': 'Could not refresh. Showing what was loaded last time.',
+    '出席': 'Present',
+    '合格': 'Passed',
+    '欠席': 'Absent',
+    '不合格': 'Not passed',
+    '成績': 'Grade',
+    '採点済み': 'Graded',
+    '点数のつく項目なし': 'Nothing with a score',
+    '平均': 'Average',
+    '合計': 'Total',
+    '満点は非公開': 'Maximum score not shown',
+    '評定': 'Grades',
+    '{0}（{1}）': '{0} ({1})',
+    '未採点': 'Not graded yet',
+    '採点対象外': 'No score',
+    '評定表': 'grade table',
+    '休講': 'No class',
+    '解答例': 'Answers',
+    '課題・テスト': 'Assignments and quizzes',
+    'お知らせ・その他': 'News and other',
+    '最新': 'Latest',
+    '第{0}回': 'No. {0}',
+    '今後の授業（{0}）': 'Coming up ({0})',
+    '資料なし': 'No materials',
+    '今週・締切前だけ開く': 'Open only this week and what is due',
+    '\n（タイトルに日付がないので、この回の課題の締切日を表示しています）': '\n(No date in the title, so this shows when its assignment is due)',
+    'この回の課題の締切日': 'When the assignment for this class is due',
+    '回へ移動': 'Jump to',
+    '受付中の課題なし': 'Nothing open to submit',
+    '✓ 未提出なし': '✓ Nothing to submit',
+    '未提出・{0}': 'Not submitted, {0}',
+    '日付順': 'By date',
+    '先生の並び': 'Teacher\'s order',
+    '{0} まで': 'Until {0}',
+    '合計なし': 'No total',
+    '点数なし（{0}）': 'No score yet ({0})',
+    '返信 ': 'Replies ',
+  };
+  function T(s, ...v) {
+    const key = typeof s === 'string' ? s : s.reduce((a, b, i) => `${a}{${i - 1}}${b}`);
+    return ((en && EN[key]) || key).replace(/\{(\d)\}/g, (m, i) => (i in v ? v[i] : m));
+  }
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const monthNo = (name) => MONTHS.findIndex((m) => name.toLowerCase().startsWith(m.toLowerCase())) + 1; // わからなければ 0
+  const dowName = (i) => (en ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][i] : '日月火水木金土'[i]);
+  // 英語では「1/5」が 5月1日 とも読めるので、月は名前で書く
+  const mdOnly = (d) => (en ? `${MONTHS[d.getMonth()]} ${d.getDate()}` : `${d.getMonth() + 1}/${d.getDate()}`);
+  const mdDow = (d) => (en ? `${mdOnly(d)} (${dowName(d.getDay())})` : `${mdOnly(d)}(${dowName(d.getDay())})`);
+
+  const isPhone = () => matchMedia('(max-width:700px)').matches;
   // Home では、元の画面が一瞬見えてから切りかわるのを防ぐ（うまく動かないときも 2.5 秒で必ず元に戻す）
   const isHomePath = /^\/my\/(index\.php)?$/.test(location.pathname);
   const waitStyle = document.createElement('style');
@@ -204,33 +397,38 @@
     .replace(/^「(.*)」終了$/, '$1')
     .replace(/\s*[（(]アンケート終了[）)]$/, '') // 「この日に終わる」という意味で、終わったように見えてしまう
     .replace(/\s*要完了$/, '')
+    // Moodle を英語で表示しているとき
+    .replace(/ deadline for assessment$/, T('（相互評価）'))
+    .replace(/ deadline for submissions$/, '')
+    .replace(/\s*\(?Questionnaire Closes\)?$/i, '')
+    .replace(/ (?:is due(?: to be graded)?|closes|should be completed)$/, '')
     .replace(/\s*の受験可能期間の終了$/, '')
-    .replace(/\s+評価期限$/, '（相互評価）') // ワークショップ：自分の提出と、ほかの人の評価の2つの締切がある
+    .replace(/\s+評価期限$/, T('（相互評価）')) // ワークショップ：自分の提出と、ほかの人の評価の2つの締切がある
     .replace(/\s+提出期限$/, '')
     .trim();
 
   const pad = (n) => String(n).padStart(2, '0');
   const hm = (t) => { const d = new Date(t * 1000); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
   const dayKey = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-  const md = (d) => `${d.getMonth() + 1}/${d.getDate()}(${WEEK[d.getDay()]})`;
+  const md = (d) => mdDow(d);
   const fmtDate = (t) => `${md(new Date(t * 1000))} ${hm(t)}`;
   function dayLabel(t) {
     const d = new Date(t * 1000);
     const today = new Date();
     const tomorrow = new Date(); tomorrow.setDate(today.getDate() + 1);
-    if (dayKey(d) === dayKey(today)) return `今日 ${md(d)}`;
-    if (dayKey(d) === dayKey(tomorrow)) return `明日 ${md(d)}`;
+    if (dayKey(d) === dayKey(today)) return T`今日 ${md(d)}`;
+    if (dayKey(d) === dayKey(tomorrow)) return T`明日 ${md(d)}`;
     return md(d);
   }
 
   function remain(t) {
     const s = t - Date.now() / 1000;
-    if (s < 0) return { text: '期限切れ', level: 'over' };
+    if (s < 0) return { text: T('期限切れ'), level: 'over' };
     const h = s / 3600;
     const level = h < 24 ? 'urgent' : h < 72 ? 'soon' : 'later';
-    const text = h < 1 ? `あと${Math.max(1, Math.floor(s / 60))}分`
-      : h < 24 ? `あと${Math.floor(h)}時間`
-      : `あと${Math.floor(h / 24)}日`;
+    const text = h < 1 ? T`あと${Math.max(1, Math.floor(s / 60))}分`
+      : h < 24 ? T`あと${Math.floor(h)}時間`
+      : T`あと${Math.floor(h / 24)}日`;
     return { text, level };
   }
 
@@ -238,15 +436,15 @@
   function untilOpen(t) {
     const s = Math.max(0, t - Date.now() / 1000);
     const h = s / 3600;
-    const text = h < 1 ? `${Math.max(1, Math.floor(s / 60))}分後に公開`
-      : h < 24 ? `${Math.floor(h)}時間後に公開`
-      : `${Math.floor(h / 24)}日後に公開`;
+    const text = h < 1 ? T`${Math.max(1, Math.floor(s / 60))}分後に公開`
+      : h < 24 ? T`${Math.floor(h)}時間後に公開`
+      : T`${Math.floor(h / 24)}日後に公開`;
     return { text, level: 'open' };
   }
   const isDue = (e) => e.kind !== 'open';
   // 小テストとアンケートは、終了時刻を過ぎるともう出せない。「期限切れ」と急かさず、別に分ける
   const isClosed = (e) => e.etype === 'close' && /^(quiz|questionnaire|feedback|choice)$/.test(e.mod) && e.time <= Date.now() / 1000;
-  const timeInfo = (e) => (isClosed(e) ? { text: '受付終了', level: 'later' } : isDue(e) ? remain(e.time) : untilOpen(e.time));
+  const timeInfo = (e) => (isClosed(e) ? { text: T('受付終了'), level: 'later' } : isDue(e) ? remain(e.time) : untilOpen(e.time));
   // 「1/12 00:00 締切」は、実際には 1/11 の夜まで。前の日の 24:00 として出す
   const endsAtMidnight = (e) => isDue(e) && /^(due|close|closesubmission|closeassessment)$/.test(e.etype || '') && hm(e.time) === '00:00';
   const shownTime = (e) => (endsAtMidnight(e) ? e.time - 1 : e.time); // どの日に出すか
@@ -270,7 +468,7 @@
     document.addEventListener('mp-hidden', run);
     document.addEventListener('mp-restored', run);
   }
-  const OPEN_NAME = /(受験可能期間の開始|アンケート開始|開始\)?|公開)$/;
+  const OPEN_NAME = /(受験可能期間の開始|アンケート開始|開始\)?|公開| opens(?: for (?:submissions|assessment))?|Questionnaire Opens\)?)$/;
 
   // 今の学期のカテゴリ表記（例: "(26後)"）
   function currentTermTag(d = new Date()) {
@@ -279,6 +477,7 @@
     return `(${y}${m >= 4 && m <= 9 ? '前' : '後'})`;
   }
 
+  const termLabel = (n) => (en ? `20${n.slice(0, 2)} ${n.endsWith('前') ? 'Spring' : 'Fall'}` : n); // 保存や判定には「26後」のまま使う
   const termName = (d) => currentTermTag(d).replace(/[()]/g, ''); // 「26後」
   // 分類の名前がその学期のものか。「理学部(26後)」のほか、「2026後期GSIS」のような書き方もある
   const inTerm = (cat, name) => (cat || '').includes(`(${name})`)
@@ -353,10 +552,10 @@
       save('due', !!main.querySelector('a[href*="/mod/questionnaire/myreport.php"]')); // 「あなたの回答を表示する」
     } else if (mod === 'quiz') {
       // 受験を終えていて、合格などの条件が残っていないもの
-      save('due', /ステータス\s*終了/.test(text) && !/(やること|未完了|不合格)\s*[:：]/.test((document.querySelector('.activity-header') || {}).textContent || ''));
+      save('due', /ステータス\s*終了|Status\s*Finished/.test(text) && !/(やること|未完了|不合格|To do|Incomplete|Failed)\s*[:：]/.test((document.querySelector('.activity-header') || {}).textContent || ''));
     } else {
-      save('closesubmission', /あなたの提出課題.{0,400}提出日時/.test(text));
-      save('closeassessment', /保留\s*[:：]\s*0(?!\d)/.test(text));
+      save('closesubmission', /あなたの提出課題.{0,400}提出日時|Your submission.{0,400}submitted on/.test(text));
+      save('closeassessment', /(?:保留|pending)\s*[:：]\s*0(?!\d)/.test(text));
     }
   }
   // 同じ課題の「要完了」は、締切の予定があれば出さない
@@ -467,7 +666,7 @@
       if (!isDue(e)) return link;
       const gone = isHidden(e);
       return el('div', { class: 'mp-dl-item' }, link,
-        el('button', { type: 'button', class: gone ? 'mp-btn mp-dl-back' : 'mp-dl-x', title: gone ? '一覧に戻す' : '一覧から消す（あとで戻せます）', 'aria-label': `${e.name} を${gone ? '一覧に戻す' : '一覧から消す'}`, onclick: () => setHidden(e, !gone) }, gone ? '戻す' : '×'));
+        el('button', { type: 'button', class: gone ? 'mp-btn mp-dl-back' : 'mp-dl-x', title: gone ? T('一覧に戻す') : T('一覧から消す（あとで戻せます）'), 'aria-label': T`${e.name} を${gone ? T('一覧に戻す') : T('一覧から消す')}`, onclick: () => setHidden(e, !gone) }, gone ? T('戻す') : '×'));
     };
     const wrap = el('div', { class: 'mp-dl' });
     let last = null;
@@ -480,44 +679,44 @@
       wrap.append(r);
     });
     if (upcoming.length > 5) {
-      const all = el('button', { type: 'button', class: 'mp-dl-all', onclick: () => { wrap.classList.add('mp-dl-full'); all.remove(); } }, `ほか${upcoming.length - 5}件`);
+      const all = el('button', { type: 'button', class: 'mp-dl-all', onclick: () => { wrap.classList.add('mp-dl-full'); all.remove(); } }, T`ほか${upcoming.length - 5}件`);
       wrap.append(all);
     }
-    if (!upcoming.length) wrap.append(el('div', { class: 'mp-empty' }, '近い締切なし'));
+    if (!upcoming.length) wrap.append(el('div', { class: 'mp-empty' }, T('近い締切なし')));
     if (overdue.length) {
       wrap.append(el('details', { class: 'mp-overdue' },
-        el('summary', {}, `期限切れ（${overdue.length}）`),
+        el('summary', {}, T`期限切れ（${overdue.length}）`),
         overdue.slice().reverse().map((e) => row(e, true))));
     }
     if (closed.length) {
       wrap.append(el('details', { class: 'mp-overdue mp-opens mp-closed-list' },
-        el('summary', {}, `受付終了（${closed.length}）`),
+        el('summary', {}, T`受付終了（${closed.length}）`),
         closed.slice().reverse().map((e) => row(e, true))));
     }
     if (far.length) {
       wrap.append(el('details', { class: 'mp-overdue mp-opens mp-far-list' },
-        el('summary', {}, `先の予定（${far.length}）`),
+        el('summary', {}, T`先の予定（${far.length}）`),
         far.map((e) => row(e, true))));
     }
     if ([...upcoming, ...overdue].some((e) => CHECKED_MODS.test(e.mod))) {
-      wrap.append(el('div', { class: 'mp-dl-note' }, '提出済みなら、開くと消えます。× でも消せます'));
+      wrap.append(el('div', { class: 'mp-dl-note' }, T('提出済みなら、開くと消えます。× でも消せます')));
     }
     // 公開予定は締切ではないので、一番下に折りたたんでおく
     if (opens.length) {
       wrap.append(el('details', { class: 'mp-overdue mp-opens' },
-        el('summary', {}, `公開前（${opens.length}）`),
+        el('summary', {}, T`公開前（${opens.length}）`),
         opens.map((e) => row(e, true))));
     }
     const gone = hiddenNow().filter(filter || (() => true));
     if (gone.length) {
       wrap.append(el('details', { class: 'mp-overdue mp-opens mp-gone-list' },
-        el('summary', {}, `消したもの（${gone.length}）`),
+        el('summary', {}, T`消したもの（${gone.length}）`),
         gone.map((e) => row(e, true))));
     }
     return wrap;
   }
 
-  function deadlinesCard(events, title = '提出物（期限順）', filter = null) {
+  function deadlinesCard(events, title = T('提出物（期限順）'), filter = null) {
     const box = el('div', { class: 'mp-card mp-dl-card' });
     // all が null のときは、まだ一度も取れていない
     let shown = events;
@@ -530,12 +729,12 @@
       box.replaceChildren(
         el('div', { class: 'mp-card-head' },
           el('h3', {}, title),
-          el('button', { type: 'button', class: 'mp-btn', title: '最新の状態を読み込む', onclick: async (ev) => {
+          el('button', { type: 'button', class: 'mp-btn', title: T('最新の状態を読み込む'), onclick: async (ev) => {
             ev.target.disabled = true;
             try { draw(await getEvents(true)); } catch (e) { console.warn('[クマコマ]', e); ev.target.disabled = false; }
-          } }, '更新')),
+          } }, T('更新'))),
         note ? el('div', { class: 'mp-dl-note mp-dl-old' }, note) : '',
-        evts ? deadlineList(evts, filter) : note ? '' : el('div', { class: 'mp-empty' }, '読み込み中…'));
+        evts ? deadlineList(evts, filter) : note ? '' : el('div', { class: 'mp-empty' }, T('読み込み中…')));
       // 開いていた所は、書きかえても開いたままにする
       for (const d of box.querySelectorAll('details')) if (open.includes(d.className)) d.open = true;
       if (full) { box.querySelector('.mp-dl')?.classList.add('mp-dl-full'); box.querySelector('.mp-dl-all')?.remove(); }
@@ -554,7 +753,7 @@
     let page = 0; // 0 が今週から。1つで4週間ずれる
     let sel = dayKey(today); // スマホで選んでいる日
     const dayAt = (i) => new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay() + page * DAYS_SHOWN + i);
-    const slash = (d) => `${d.getMonth() + 1}/${d.getDate()}`;
+    const slash = mdOnly;
     const active = (e) => e.pending && !doneCached(e) && !isClosed(e) && !isHidden(e);
 
     const chip = (e) => {
@@ -565,20 +764,20 @@
         href: e.url, style: on ? tagStyle(e.courseId, e.course) : null,
         title: `${hmOf(e)} ${e.course}\n${e.name}`,
       },
-      el('span', { class: 'mp-cal-course' }, el('span', { class: 'mp-cal-time' }, hmOf(e)), ' ', e.course || '予定'),
+      el('span', { class: 'mp-cal-course' }, el('span', { class: 'mp-cal-time' }, hmOf(e)), ' ', e.course || T('予定')),
       el('span', { class: 'mp-cal-name' }, eventTitle(e)));
     };
 
     async function draw(force) {
       const go = (n) => { page = n; draw(); };
       const head = el('div', { class: 'mp-card-head' },
-        el('h3', {}, `カレンダー　${slash(dayAt(0))}〜${slash(dayAt(DAYS_SHOWN - 1))}`),
+        el('h3', {}, T`カレンダー　${slash(dayAt(0))}〜${slash(dayAt(DAYS_SHOWN - 1))}`),
         el('span', { class: 'mp-head-actions' },
-          el('button', { type: 'button', class: 'mp-btn', 'aria-label': '前の4週間', onclick: () => go(page - 1) }, '◀'),
-          el('button', { type: 'button', class: 'mp-btn', onclick: () => { sel = dayKey(today); go(0); } }, '今週'),
-          el('button', { type: 'button', class: 'mp-btn', 'aria-label': '次の4週間', onclick: () => go(page + 1) }, '▶'),
-          el('button', { type: 'button', class: 'mp-btn', title: '最新の状態を読み込む', onclick: () => draw(true) }, '更新')));
-      const body = el('div', { class: 'mp-cal-body' }, el('div', { class: 'mp-empty' }, '読み込み中…'));
+          el('button', { type: 'button', class: 'mp-btn', 'aria-label': T('前の4週間'), onclick: () => go(page - 1) }, '◀'),
+          el('button', { type: 'button', class: 'mp-btn', onclick: () => { sel = dayKey(today); go(0); } }, T('今週')),
+          el('button', { type: 'button', class: 'mp-btn', 'aria-label': T('次の4週間'), onclick: () => go(page + 1) }, '▶'),
+          el('button', { type: 'button', class: 'mp-btn', title: T('最新の状態を読み込む'), onclick: () => draw(true) }, T('更新'))));
+      const body = el('div', { class: 'mp-cal-body' }, el('div', { class: 'mp-empty' }, T('読み込み中…')));
       box.replaceChildren(head, body);
 
       // 表示する日が入っている月を全部使う。最後の日の「24:00」は次の日の 0:00 なので、1日多く見る
@@ -596,7 +795,7 @@
         if (box.contains(body) && (!old || !same(old, evs))) paint(evs);
       } catch (e) {
         console.warn('[クマコマ]', e);
-        if (!old) body.replaceChildren(el('div', { class: 'mp-empty' }, '読み込めませんでした'));
+        if (!old) body.replaceChildren(el('div', { class: 'mp-empty' }, T('読み込めませんでした')));
       }
 
       function paint(evs) {
@@ -619,11 +818,11 @@
             ...(list.length ? list.map((e) => el('a', { class: 'mp-dl-row' + (active(e) ? '' : ' mp-open'), href: e.url },
               el('span', { class: 'mp-dl-time' }, hmOf(e)),
               el('span', { class: 'mp-dl-body' },
-                el('span', { class: 'mp-tag', style: tagStyle(e.courseId, e.course) }, e.course || '予定'),
-                el('span', { class: 'mp-dl-name' }, eventTitle(e))))) : [el('div', { class: 'mp-empty' }, '予定なし')]));
+                el('span', { class: 'mp-tag', style: tagStyle(e.courseId, e.course) }, e.course || T('予定')),
+                el('span', { class: 'mp-dl-name' }, eventTitle(e))))) : [el('div', { class: 'mp-empty' }, T('予定なし'))]));
         };
         const grid = el('div', { class: 'mp-cal' });
-        for (let i = 0; i < 7; i++) grid.append(el('div', { class: 'mp-cal-dow' + (i === 0 ? ' mp-sun' : i === 6 ? ' mp-sat' : '') }, WEEK[i]));
+        for (let i = 0; i < 7; i++) grid.append(el('div', { class: 'mp-cal-dow' + (i === 0 ? ' mp-sun' : i === 6 ? ' mp-sat' : '') }, dowName(i)));
         for (let i = 0; i < DAYS_SHOWN; i++) {
           const date = dayAt(i);
           const k = dayKey(date);
@@ -634,7 +833,7 @@
             el('div', { class: 'mp-cal-num' + (i === 0 || date.getDate() === 1 ? ' mp-cal-md' : '') }, i === 0 || date.getDate() === 1 ? slash(date) : String(date.getDate())));
           list.slice(0, maxPerDay).forEach((e) => cell.append(chip(e)));
           if (list.length > maxPerDay) {
-            const more = el('button', { type: 'button', class: 'mp-cal-more' }, `他${list.length - maxPerDay}件`);
+            const more = el('button', { type: 'button', class: 'mp-cal-more' }, T`他${list.length - maxPerDay}件`);
             more.addEventListener('click', () => { more.remove(); list.slice(maxPerDay).forEach((e) => cell.append(chip(e))); });
             cell.append(more);
           }
@@ -648,7 +847,7 @@
         }
 
         body.replaceChildren(grid, detail,
-          el('div', { class: 'mp-cal-legend' }, '色付き：提出できる　赤線：期限切れ　灰色：対応済み・不要'));
+          el('div', { class: 'mp-cal-legend' }, T('色付き：提出できる　赤線：期限切れ　灰色：対応済み・不要')));
       }
     }
     box.mpUpdate = () => draw();
@@ -681,7 +880,7 @@
         LS.set('ttNames', names);
       }
       for (const id of ids) {
-        if (!byId.has(id)) byId.set(id, { id, name: names[id] || 'コース', url: `${ROOT}/course/view.php?id=${id}`, cat: '' });
+        if (!byId.has(id)) byId.set(id, { id, name: names[id] || T('コース'), url: `${ROOT}/course/view.php?id=${id}`, cat: '' });
       }
       const now = Date.now() / 1000;
       nearestByCourse.clear();
@@ -690,11 +889,11 @@
 
     async function exportTT() {
       const text = 'クマコマ時間割:' + JSON.stringify({ terms: ttAll(), n: LS.get('ttNames', {}) });
-      try { await navigator.clipboard.writeText(text); alert('時間割をコピーしました。メモ帳などに貼って保管してください。'); }
-      catch { prompt('下の文字を全部コピーして保管してください', text); }
+      try { await navigator.clipboard.writeText(text); alert(T('時間割をコピーしました。メモ帳などに貼って保管してください。')); }
+      catch { prompt(T('下の文字を全部コピーして保管してください'), text); }
     }
     function importTT() {
-      const text = prompt('コピーしておいたバックアップを貼り付けてください');
+      const text = prompt(T('コピーしておいたバックアップを貼り付けてください'));
       if (!text) return;
       try {
         const d = JSON.parse(text.trim().replace(/^(?:クマコマ|MoodlePlus)時間割:/, '')); // 前の名前のときのバックアップも読める
@@ -704,7 +903,7 @@
         LS.set('ttNames', { ...LS.get('ttNames', {}), ...(isMap(d.n) ? d.n : {}) });
         index();
         draw();
-      } catch { alert('読み込めませんでした。コピーした文字をそのまま貼り付けてください。'); }
+      } catch { alert(T('読み込めませんでした。コピーした文字をそのまま貼り付けてください。')); }
     }
 
     function draw() {
@@ -721,25 +920,25 @@
 
       const head = el('div', { class: 'mp-card-head' },
         terms.length > 1 && !editing
-          ? el('h3', {}, '時間割 ', el('select', { class: 'mp-tt-term', 'aria-label': '学期', onchange: (ev) => { term = ev.target.value; index(); draw(); } },
-            terms.map((n) => el('option', { value: n, selected: n === term ? '' : false }, n))))
-          : el('h3', {}, `時間割 ${term}`),
+          ? el('h3', {}, T('時間割 '), el('select', { class: 'mp-tt-term', 'aria-label': T('学期'), onchange: (ev) => { term = ev.target.value; index(); draw(); } },
+            terms.map((n) => el('option', { value: n, selected: n === term ? '' : false }, termLabel(n)))))
+          : el('h3', {}, T`時間割 ${termLabel(term)}`),
         el('span', { class: 'mp-head-actions' },
           el('button', { type: 'button', class: 'mp-btn' + (editing ? ' mp-btn-primary' : ''), onclick: () => { editing = !editing; draw(); } },
-            editing ? '完了' : '編集')));
+            editing ? T('完了') : T('編集'))));
 
       const foot = editing ? el('div', { class: 'mp-tt-foot' },
         el('label', { class: 'mp-check' },
           el('input', { type: 'checkbox', checked: showAll ? '' : false, onchange: (ev) => { showAll = ev.target.checked; draw(); } }),
-          '他の学期も選ぶ'),
+          T('他の学期も選ぶ')),
         el('span', { class: 'mp-grow' }),
-        el('button', { type: 'button', class: 'mp-btn', title: '時間割をテキストとしてコピーします。メモ帳などに貼って保管できます', onclick: exportTT }, 'バックアップ'),
-        el('button', { type: 'button', class: 'mp-btn', onclick: importTT }, '復元')) : null;
+        el('button', { type: 'button', class: 'mp-btn', title: T('時間割をテキストとしてコピーします。メモ帳などに貼って保管できます'), onclick: exportTT }, T('バックアップ')),
+        el('button', { type: 'button', class: 'mp-btn', onclick: importTT }, T('復元'))) : null;
 
       const picker = (key) => {
         const c = byId.get(tt[key]);
         const [d, p] = key.split('-');
-        const sel = el('select', { class: 'mp-tt-select', 'aria-label': `${DAYS[d]}曜${p}限`, onchange: (ev) => {
+        const sel = el('select', { class: 'mp-tt-select', 'aria-label': T`${dowName(+d + 1)}曜${p}限`, onchange: (ev) => {
           const t = { ...(ttAll()[term] || {}) };
           if (ev.target.value) t[key] = +ev.target.value; else delete t[key];
           saveTT(term, t);
@@ -751,18 +950,18 @@
         const opts = c && !options.includes(c) && !noTerm.includes(c) ? [c, ...options] : options;
         const opt = (o) => el('option', { value: o.id, selected: c && c.id === o.id ? '' : false }, o.name);
         sel.append(...opts.map(opt));
-        if (noTerm.length) sel.append(el('optgroup', { label: '学期の印がないもの' }, noTerm.map(opt)));
+        if (noTerm.length) sel.append(el('optgroup', { label: T('学期の印がないもの') }, noTerm.map(opt)));
         return sel;
       };
       // スマホの編集：横に動かさなくてよいように、曜日を選んで1日分だけ出す
       const dayForm = () => el('div', { class: 'mp-tt-dayform' },
-        el('div', { class: 'mp-n-tabs', role: 'group', 'aria-label': '曜日' }, DAYS.map((name, d) => el('button', { type: 'button', class: 'mp-n-tab', 'aria-pressed': String(d === editDay), onclick: () => { editDay = d; draw(); } }, name))),
-        Array.from({ length: maxPeriod }, (_, i) => el('label', { class: 'mp-tt-line' }, el('span', {}, `${i + 1}限`), picker(`${editDay}-${i + 1}`))));
+        el('div', { class: 'mp-n-tabs', role: 'group', 'aria-label': T('曜日') }, [1, 2, 3, 4, 5, 6].map(dowName).map((name, d) => el('button', { type: 'button', class: 'mp-n-tab', 'aria-pressed': String(d === editDay), onclick: () => { editDay = d; draw(); } }, name))),
+        Array.from({ length: maxPeriod }, (_, i) => el('label', { class: 'mp-tt-line' }, el('span', {}, T`${i + 1}限`), picker(`${editDay}-${i + 1}`))));
 
       const todayCol = (new Date().getDay() + 6) % 7;
       const grid = el('div', { class: 'mp-tt' + (editing ? ' mp-tt-editing' : ''), style: `--days:${dayCount}` });
       grid.append(el('div', { class: 'mp-tt-corner' }));
-      for (let d = 0; d < dayCount; d++) grid.append(el('div', { class: 'mp-tt-day' + (d === todayCol && !editing ? ' mp-tt-today' : '') }, el('span', {}, DAYS[d])));
+      for (let d = 0; d < dayCount; d++) grid.append(el('div', { class: 'mp-tt-day' + (d === todayCol && !editing ? ' mp-tt-today' : '') }, el('span', {}, dowName(d + 1))));
       for (let p = 1; p <= maxPeriod; p++) {
         grid.append(el('div', { class: 'mp-tt-period' }, String(p)));
         for (let d = 0; d < dayCount; d++) {
@@ -787,15 +986,15 @@
       box.replaceChildren(head);
       if (!used.length && !editing && !settled) {
         // 保存の読み込みが終わる前に「まだありません」と出さない（空のまま登録して上書きするのも防ぐ）
-        box.append(el('div', { class: 'mp-empty' }, '読み込み中…'));
+        box.append(el('div', { class: 'mp-empty' }, T('読み込み中…')));
       } else if (!used.length && !editing && failed && !courses.length) {
-        box.append(el('div', { class: 'mp-empty' }, '授業を読み込めませんでした。ページを開き直してください'));
+        box.append(el('div', { class: 'mp-empty' }, T('授業を読み込めませんでした。ページを開き直してください')));
       } else if (!used.length && !editing) {
         box.append(el('div', { class: 'mp-empty-state' },
-          el('p', {}, terms.length > 1 && term === now ? `新しい学期です。${term}の時間割を登録してください。` : '一度登録すると、ここから授業を開けます。'),
-          el('button', { type: 'button', class: 'mp-btn mp-btn-primary', onclick: () => { editing = true; draw(); } }, '時間割を登録する')));
+          el('p', {}, terms.length > 1 && term === now ? T`新しい学期です。${termLabel(term)}の時間割を登録してください。` : T('一度登録すると、ここから授業を開けます。')),
+          el('button', { type: 'button', class: 'mp-btn mp-btn-primary', onclick: () => { editing = true; draw(); } }, T('時間割を登録する'))));
       } else {
-        if (editing && failed && !courses.length) box.append(el('div', { class: 'mp-dl-note' }, '授業を読み込めませんでした。ページを開き直してください'));
+        if (editing && failed && !courses.length) box.append(el('div', { class: 'mp-dl-note' }, T('授業を読み込めませんでした。ページを開き直してください')));
         box.append(editing && isPhone() ? dayForm() : grid);
         if (foot) box.append(foot);
       }
@@ -806,7 +1005,7 @@
       const others = courses.filter((c) => !inTerm(c.cat, term) && !placed.has(c.id));
       if (rest.length || others.length) {
         const det = el('details', { class: 'mp-others', open: big && !isPhone() ? '' : false },
-          el('summary', {}, rest.length ? `時間割外（${rest.length}）・その他（${others.length}）` : `その他（${others.length}）`),
+          el('summary', {}, rest.length ? T`時間割外（${rest.length}）・その他（${others.length}）` : T`その他（${others.length}）`),
           el('div', { class: 'mp-chips' }, rest.map((c) => el('a', { class: 'mp-chip', href: c.url, style: tagStyle(c.id, c.name) }, c.name))));
         if (others.length) det.append(el('div', { class: 'mp-chips mp-chips-muted' }, others.map((c) => el('a', { class: 'mp-chip', href: c.url }, c.name))));
         box.append(det);
@@ -846,18 +1045,18 @@
         el('span', { class: 'mp-pill mp-' + r.level }, r.text),
         el('span', { class: 'mp-bar-text' }, el('b', {}, next.course), '　', eventTitle(next)));
     } else {
-      summary.append(el('span', { class: 'mp-bar-text' }, '近い締切なし'));
+      summary.append(el('span', { class: 'mp-bar-text' }, T('近い締切なし')));
     }
     const others = upcoming.length - (next ? 1 : 0);
     // スマホでは課題の名前が読めるように、期限切れがあるときは「他◯件」を出さない
     if (events.length) {
       summary.append(el('span', { class: 'mp-bar-more' },
-        overdue.length ? `期限切れ${overdue.length}` : null,
-        others ? el('span', { class: 'mp-bar-others' }, `${overdue.length ? '・' : ''}他${others}件`) : null, ' ▾'));
+        overdue.length ? T`期限切れ${overdue.length}` : null,
+        others ? el('span', { class: 'mp-bar-others' }, T`${overdue.length ? '・' : ''}他${others}件`) : null, ' ▾'));
     }
 
     const panel = el('div', { class: 'mp-bar-panel', hidden: keepOpen ? null : '' }, deadlineList(events),
-      el('a', { class: 'mp-bar-link', href: ROOT + '/my/' }, 'Homeで見る →'));
+      el('a', { class: 'mp-bar-link', href: ROOT + '/my/' }, T('Homeで見る →')));
     summary.addEventListener('click', () => {
       const open = panel.hidden;
       panel.hidden = !open;
@@ -877,7 +1076,7 @@
       if (homeA) homeA.classList.add('mp-nav-home');
       const home = ul.querySelector('li[data-key="home"]');
       if (home && !home.dataset.mpMoved) {
-        rename(home.querySelector('a'), 'コースカテゴリ');
+        rename(home.querySelector('a'), T('コースカテゴリ'));
         home.dataset.mpMoved = '1';
         home.classList.add('mp-nav-small');
         const more = ul.querySelector('li[data-region="morebutton"]');
@@ -893,7 +1092,7 @@
       rename(dash, 'Home');
       if (dash) dash.classList.add('mp-nav-home');
       if (home && !home.dataset.mpMoved) {
-        rename(home, 'コースカテゴリ');
+        rename(home, T('コースカテゴリ'));
         home.dataset.mpMoved = '1';
         home.classList.add('mp-nav-small');
         const last = [...home.parentElement.children].filter((x) => x.tagName === 'A').pop();
@@ -915,7 +1114,7 @@
     const d = new Date(t * 1000);
     const k = dayKey(d);
     if (k === dayKey(new Date())) return hm(t);
-    if (k === dayKey(new Date(Date.now() - 86400e3))) return '昨日';
+    if (k === dayKey(new Date(Date.now() - 86400e3))) return T('昨日');
     return (d.getFullYear() === new Date().getFullYear() ? '' : d.getFullYear() + '/') + md(d);
   };
 
@@ -948,7 +1147,7 @@
     if (!rows.length) return null;
     const box = el('section', { class: 'mp-p-group' }, el('h4', {}, title, el('small', {}, String(rows.length))), rows.slice(0, max));
     if (rows.length > max) {
-      const more = el('button', { type: 'button', class: 'mp-p-more', onclick: () => more.replaceWith(...rows.slice(max)) }, `ほか${rows.length - max}件`);
+      const more = el('button', { type: 'button', class: 'mp-p-more', onclick: () => more.replaceWith(...rows.slice(max)) }, T`ほか${rows.length - max}件`);
       box.append(more);
     }
     return box;
@@ -957,13 +1156,13 @@
   const courseTag = (id, name) => el('span', { class: 'mp-tag', style: tagStyle(id, name) }, name);
 
   function searchPanel(body) {
-    const input = el('input', { type: 'search', name: 'q', class: 'mp-p-input', placeholder: '授業・課題・資料の名前', autocomplete: 'off', 'aria-label': '検索' });
+    const input = el('input', { type: 'search', name: 'q', class: 'mp-p-input', placeholder: T('授業・課題・資料の名前'), autocomplete: 'off', 'aria-label': T('検索') });
     const list = el('div', { class: 'mp-p-list', 'aria-live': 'polite' });
     const deep = el('div', {});
     let courses = [], events = [], mats = null, failed = false;
     const draw = () => {
       const words = fold(input.value).split(' ').filter(Boolean);
-      if (!words.length) { list.replaceChildren(pEmpty('言葉を入力してください')); return; }
+      if (!words.length) { list.replaceChildren(pEmpty(T('言葉を入力してください'))); return; }
       const hit = (...t) => { const s = foldAll(t.join(' ')); return words.every((w) => s.includes(w)); };
       const term = termName();
       const cs = courses.filter((c) => hit(c.name)).sort((a, b) => inTerm(b.cat, term) - inTerm(a.cat, term));
@@ -972,18 +1171,18 @@
       // 名前に合うものを先に、授業名だけに合うものは授業の行にまかせる
       const ms = (mats || []).filter((m) => hit(m.n, m.cn, m.s) && words.some((w) => foldAll(m.n + ' ' + m.s).includes(w)) && !dueUrls.has(cmidOf(m.u)));
       const groups = [
-        pGroup('授業', cs.map((c) => pRow(c.url, null, c.name, c.cat, null)), 5),
-        pGroup('課題', es.map((e) => pRow(e.url, null, eventTitle(e), e.course, timeInfo(e).text)), 5),
-        pGroup('資料・課題', ms.map((m) => pRow(m.u, el('span', { class: 'mp-p-kind' }, MOD_LABEL[m.m] || 'その他'), m.n, `${m.cn}　${m.s}`, null)), 8),
+        pGroup(T('授業'), cs.map((c) => pRow(c.url, null, c.name, c.cat, null)), 5),
+        pGroup(T('課題'), es.map((e) => pRow(e.url, null, eventTitle(e), e.course, timeInfo(e).text)), 5),
+        pGroup(T('資料・課題'), ms.map((m) => pRow(m.u, el('span', { class: 'mp-p-kind' }, T(MOD_LABEL[m.m] || T('その他'))), m.n, `${m.cn}　${m.s}`, null)), 8),
       ].filter(Boolean);
-      if (!groups.length) groups.push(pEmpty(mats || failed ? '見つかりません' : '読み込み中…'));
-      list.replaceChildren(...groups, el('button', { type: 'submit', class: 'mp-btn mp-p-deep' }, '本文も探す'));
+      if (!groups.length) groups.push(pEmpty(mats || failed ? T('見つかりません') : T('読み込み中…')));
+      list.replaceChildren(...groups, el('button', { type: 'submit', class: 'mp-btn mp-p-deep' }, T('本文も探す')));
     };
     const form = el('form', { class: 'mp-p-form', role: 'search', onsubmit: async (ev) => {
       ev.preventDefault();
       const q = input.value.trim();
       if (!q) return;
-      deep.replaceChildren(pEmpty('検索中…'));
+      deep.replaceChildren(pEmpty(T('検索中…')));
       try {
         const res = await fetch(`${ROOT}/search/index.php?q=${encodeURIComponent(q)}`, { credentials: 'include' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -993,11 +1192,11 @@
           const a = r.querySelector('.result-title a') || r.querySelector('.result-context-info a');
           const c = [...r.querySelectorAll('.result-context-info a')].pop();
           if (!a || !a.href.startsWith(ROOT)) return null;
-          return pRow(a.href, null, a.textContent.trim(), [c && shortName(c.textContent.replace(/^コース\s*/, '')), ((r.querySelector('.result-content') || {}).textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80)].filter(Boolean).join('　'), null);
+          return pRow(a.href, null, a.textContent.trim(), [c && shortName(c.textContent.replace(/^(?:コース|in course)\s*/i, '')), ((r.querySelector('.result-content') || {}).textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80)].filter(Boolean).join('　'), null);
         }).filter(Boolean);
-        deep.replaceChildren(pGroup('本文', rows, 10) || pEmpty('本文にもありません'));
+        deep.replaceChildren(pGroup(T('本文'), rows, 10) || pEmpty(T('本文にもありません')));
         deep.scrollIntoView({ block: 'nearest' });
-      } catch (e) { console.warn('[クマコマ]', e); deep.replaceChildren(pEmpty('検索できませんでした')); }
+      } catch (e) { console.warn('[クマコマ]', e); deep.replaceChildren(pEmpty(T('検索できませんでした'))); }
     } }, input, list, deep);
     input.addEventListener('input', () => { deep.replaceChildren(); draw(); });
     body.append(form);
@@ -1011,6 +1210,14 @@
     return input;
   }
 
+  // 英語の通知の「Due on Wednesday, 30 December 2026, 11:59 PM: 」
+  const EN_WHEN = /^(?:Due|Opens) on [^:]*?(\d{1,2}) ([A-Z][a-z]+) (\d{4}),? (?:at )?(\d{1,2}):(\d{2})(?: ?([AP]M))?\s*:\s*/i;
+  const enTime = (s) => {
+    const m = s.match(EN_WHEN);
+    const mo = m ? monthNo(m[2]) : 0;
+    return mo ? new Date(+m[3], mo - 1, +m[1], m[6] ? (m[4] % 12) + (/p/i.test(m[6]) ? 12 : 0) : +m[4], +m[5]).getTime() / 1000 : 0;
+  };
+
   // 通知を「種類・授業・内容」に分ける
   function readNotice(n, byCode) {
     const s = plain(n.subject);
@@ -1018,13 +1225,13 @@
     let data = {};
     try { data = JSON.parse(n.customdata) || {}; } catch { /* なし */ }
     const item = plain(n.contexturlname);
-    const quoted = (s.match(/「\s*(.+?)\s*」/) || [])[1];
-    const after = s.replace(/^[^:：]*\d{4}年.*?\d{1,2}:\d{2}\s*[:：]\s*/, '');
+    const quoted = (s.match(/「\s*(.+?)\s*」/) || s.match(/^You have submitted (?:your|an) assignment submission for (.+?)\.?$/) || [])[1];
+    const after = s.replace(/^[^:：]*\d{4}年.*?\d{1,2}:\d{2}\s*[:：]\s*/, '').replace(EN_WHEN, '');
     const when = s.match(/(\d{4})年\s*(\d+)月\s*(\d+)日.*?(\d{1,2}):(\d{2})/);
-    const time = data.duedate || (when ? new Date(+when[1], when[2] - 1, +when[3], +when[4], +when[5]).getTime() / 1000 : 0);
-    if (/due_soon|due_digest/.test(type)) return { g: '締切', time, title: after, sub: time ? '締切 ' + dateOf({ time, etype: 'due' }) : '' };
-    if (/overdue/.test(type)) return { g: '締切', title: s.replace(/^期限超過\s*[:：]\s*/, ''), sub: '期限切れ' };
-    if (/open_soon/.test(type)) return { g: '公開', time, title: after, sub: time ? '公開 ' + fmtDate(time) : '' };
+    const time = data.duedate || (when ? new Date(+when[1], when[2] - 1, +when[3], +when[4], +when[5]).getTime() / 1000 : enTime(s));
+    if (/due_soon|due_digest/.test(type)) return { g: '締切', time, title: after, sub: time ? T`締切 ${dateOf({ time, etype: 'due' })}` : '' };
+    if (/overdue/.test(type)) return { g: '締切', title: s.replace(/^(?:期限超過|Overdue)\s*[:：]\s*/, ''), sub: T('期限切れ') };
+    if (/open_soon/.test(type)) return { g: '公開', time, title: after, sub: time ? T`公開 ${fmtDate(time)}` : '' };
     if (n.component === 'mod_forum') {
       const m = s.match(/^([^:：]+)[:：]\s*(.+)$/);
       const c = m && byCode.get(m[1].trim());
@@ -1033,15 +1240,15 @@
     if (type === 'coursecontentupdated') {
       const code = (s.match(/\((\d{4}-[\w-]+)\)/) || [])[1];
       const c = byCode.get(code);
-      return { g: '教材の更新', course: c, title: item || s, sub: /変更/.test(s) ? '変更' : '追加' };
+      return { g: '教材の更新', course: c, title: item || s, sub: /変更|changed|updated/i.test(s) ? T('変更') : T('追加') };
     }
-    if (n.component === 'mod_assign' || n.component === 'mod_quiz') return { g: '提出・採点', title: quoted || item || s, sub: /提出を送信/.test(s) ? '提出しました' : s };
+    if (n.component === 'mod_assign' || n.component === 'mod_quiz') return { g: '提出・採点', title: quoted || item || s, sub: /提出を送信|^You have submitted/.test(s) ? T('提出しました') : s };
     return { g: 'その他', title: s };
   }
 
   // 種類はタブで切り替え、大事なものから6件だけ出す（下まで見なくて済むように）
   async function noticePanel(body) {
-    body.append(pEmpty('読み込み中…'));
+    body.append(pEmpty(T('読み込み中…')));
     const [d, courses, events] = await Promise.all([
       api('message_popup_get_popup_notifications', { limit: 50, offset: 0, useridto: userId() }),
       getCourses().catch(() => []),
@@ -1071,23 +1278,23 @@
     const row = ({ n, r, cm, count }) => {
       const c = r.course || byCm.get(cm);
       return pRow(n.read && n.contexturl ? n.contexturl : `${ROOT}/message/output/popup/mark_notification_read.php?notificationid=${n.id}`, null,
-        el('span', { class: 'mp-n-top' }, c ? courseTag(c.id, c.name) : null, el('span', { class: 'mp-n-kind' }, r.sub || r.g)),
-        el('span', { class: 'mp-n-title' }, r.title + (count > 1 ? `（${count}件）` : '')),
+        el('span', { class: 'mp-n-top' }, c ? courseTag(c.id, c.name) : null, el('span', { class: 'mp-n-kind' }, r.sub || T(r.g))),
+        el('span', { class: 'mp-n-title' }, r.title + (count > 1 ? T`（${count}件）` : '')),
         shortDay(n.timecreated), n.read ? 'mp-n-row' : 'mp-n-row mp-p-unread');
     };
     const TABS = [['すべて', () => true], ['締切', (x) => /締切|公開/.test(x.r.g)], ['掲示板', (x) => x.r.g === '掲示板'], ['教材', (x) => x.r.g === '教材の更新'], ['提出', (x) => x.r.g === '提出・採点']];
-    const tabs = el('div', { class: 'mp-n-tabs', role: 'group', 'aria-label': '通知の種類' });
+    const tabs = el('div', { class: 'mp-n-tabs', role: 'group', 'aria-label': T('通知の種類') });
     const list = el('div', {});
     let cur = 'すべて';
     let full = false;
     const draw = () => {
       tabs.replaceChildren(...TABS.map(([name, test]) => {
         const count = all.filter(test).length;
-        return el('button', { type: 'button', class: 'mp-n-tab', 'aria-pressed': String(name === cur), disabled: count || name === 'すべて' ? null : '', onclick: () => { cur = name; full = false; draw(); } }, name, el('small', {}, String(count)));
+        return el('button', { type: 'button', class: 'mp-n-tab', 'aria-pressed': String(name === cur), disabled: count || name === 'すべて' ? null : '', onclick: () => { cur = name; full = false; draw(); } }, T(name), el('small', {}, String(count)));
       }));
       const hit = all.filter(TABS.find(([name]) => name === cur)[1]);
-      list.replaceChildren(...(hit.length ? (full ? hit : hit.slice(0, 6)).map(row) : [pEmpty('通知なし')]));
-      if (!full && hit.length > 6) list.append(el('button', { type: 'button', class: 'mp-p-more', onclick: () => { full = true; draw(); } }, `ほか${hit.length - 6}件`));
+      list.replaceChildren(...(hit.length ? (full ? hit : hit.slice(0, 6)).map(row) : [pEmpty(T('通知なし'))]));
+      if (!full && hit.length > 6) list.append(el('button', { type: 'button', class: 'mp-p-more', onclick: () => { full = true; draw(); } }, T`ほか${hit.length - 6}件`));
     };
     const foot = el('div', { class: 'mp-p-foot' });
     if (d.unreadcount) {
@@ -1100,9 +1307,9 @@
           ev.target.remove();
           draw();
         } catch (e) { console.warn('[クマコマ]', e); ev.target.disabled = false; }
-      } }, 'すべて既読'));
+      } }, T('すべて既読')));
     }
-    foot.append(el('a', { class: 'mp-btn', href: ROOT + '/message/output/popup/notifications.php' }, '過去の通知'));
+    foot.append(el('a', { class: 'mp-btn', href: ROOT + '/message/output/popup/notifications.php' }, T('過去の通知')));
     body.replaceChildren(tabs, list, foot);
     draw();
     // 課題や小テストの通知には科目名が入っていないので、授業の中身と照らし合わせて足す
@@ -1118,14 +1325,14 @@
       .sort((a, b) => b.messages[0].timecreated - a.messages[0].timecreated)
       .map((c) => {
         const last = c.messages[0];
-        return pRow(`${ROOT}/message/index.php?convid=${c.id}`, null, c.name || (c.members[0] || {}).fullname || '（名前なし）',
-          (last.useridfrom === userId() ? '自分: ' : '') + plain(last.text).slice(0, 90), shortDay(last.timecreated), c.unreadcount ? 'mp-p-unread' : '');
+        return pRow(`${ROOT}/message/index.php?convid=${c.id}`, null, c.name || (c.members[0] || {}).fullname || T('（名前なし）'),
+          (last.useridfrom === userId() ? T('自分: ') : '') + plain(last.text).slice(0, 90), shortDay(last.timecreated), c.unreadcount ? 'mp-p-unread' : '');
       });
   }
   async function talkPanel(body) {
-    body.append(pEmpty('読み込み中…'));
+    body.append(pEmpty(T('読み込み中…')));
     const rows = await talkRows();
-    body.replaceChildren(...(rows.length ? rows : [pEmpty('メッセージなし')]));
+    body.replaceChildren(...(rows.length ? rows : [pEmpty(T('メッセージなし'))]));
   }
 
   // 「過去の通知」：授業の番号を授業名に、長い日時を短くする（文字を変えるだけで、押したときの動きは元のまま）
@@ -1141,6 +1348,8 @@
           .replace(/\((\d{4}-\d[\w-]+)\)/g, '')
           .replace(/^提出期限\s*\d{4}年\s*(\d+)月\s*(\d+)日\((.)曜日\)\s*(\d+:\d+)\s*[:：]\s*/, '締切 $1/$2($3) $4　')
           .replace(/^あなたは課題「\s*(.+?)\s*」への提出を送信しました。?$/, '提出しました　$1')
+          .replace(EN_WHEN, (all) => `Due ${fmtDate(enTime(all))}　`)
+          .replace(/^You have submitted (?:your|an) assignment submission for (.+?)\.?$/, 'Submitted　$1')
           .replace(/^あなたには7日以内に提出する必要のある課題があります。?$/, '7日以内に締切の課題があります');
         if (out !== t) m.textContent = out; // 変わったときだけ書く（何度も呼ばれるため）
       }
@@ -1156,7 +1365,7 @@
     const pick = (re) => (menu.find((a) => re.test(a.getAttribute('href'))) || {}).href;
     const rows = [['プロフィール', pick(/\/user\/profile\.php/)], ['成績一覧', pick(/\/grade\/report\/overview/)], ['自分のファイル', pick(/\/user\/files\.php/)],
       ['コースカテゴリ', ROOT + '/?redirect=0'], ['ログアウト', pick(/\/login\/logout\.php/)]];
-    body.append(...rows.filter(([, href]) => href).map(([t, href]) => pRow(href, null, t, null, null, t === 'ログアウト' ? 'mp-p-line' : '')));
+    body.append(...rows.filter(([, href]) => href).map(([t, href]) => pRow(href, null, T(t), null, null, t === 'ログアウト' ? 'mp-p-line' : '')));
   }
 
   function addTools() {
@@ -1166,10 +1375,10 @@
     const talkBox = nav.querySelector('[data-region="popover-region-messages"]');
     const initials = ((nav.querySelector('.usermenu .userinitials') || {}).textContent || '').trim();
     const defs = [
-      ['search', '検索', 'fa-magnifying-glass', searchPanel, 0],
-      ['notice', '通知', 'fa-bell', noticePanel, countOf(nav.querySelector('.popover-region-notifications'))],
-      talkBox && ['talk', 'メッセージ', 'fa-message', talkPanel, countOf(talkBox)],
-      ['me', '自分のメニュー', initials ? null : 'fa-user', mePanel, 0],
+      ['search', T('検索'), 'fa-magnifying-glass', searchPanel, 0],
+      ['notice', T('通知'), 'fa-bell', noticePanel, countOf(nav.querySelector('.popover-region-notifications'))],
+      talkBox && ['talk', T('メッセージ'), 'fa-message', talkPanel, countOf(talkBox)],
+      ['me', T('自分のメニュー'), initials ? null : 'fa-user', mePanel, 0],
     ].filter(Boolean);
     let open = null;
     const close = (focus) => {
@@ -1180,20 +1389,20 @@
       open = null;
     };
     const box = el('div', { id: 'mp-tools' }, defs.map(([key, label, icon, fill, count]) => {
-      const btn = el('button', { type: 'button', class: 'mp-tool', 'data-p': key, title: label, 'aria-label': label + (count ? `（新着${count}件）` : ''), 'aria-expanded': 'false', onclick: async () => {
+      const btn = el('button', { type: 'button', class: 'mp-tool', 'data-p': key, title: label, 'aria-label': label + (count ? T`（新着${count}件）` : ''), 'aria-expanded': 'false', onclick: async () => {
         const same = open && open.btn === btn;
         close();
         if (same) return;
         const body = el('div', { class: 'mp-p-body' });
         const panel = el('div', { id: 'mp-panel', class: 'mp-panel-' + key, role: 'dialog', 'aria-label': label },
-          el('div', { class: 'mp-p-head' }, el('h3', {}, label), el('button', { type: 'button', class: 'mp-btn', onclick: () => close(true) }, '閉じる')), body);
+          el('div', { class: 'mp-p-head' }, el('h3', {}, label), el('button', { type: 'button', class: 'mp-btn', onclick: () => close(true) }, T('閉じる'))), body);
         document.body.append(panel);
         btn.setAttribute('aria-expanded', 'true');
         open = { btn, panel };
         try {
           const r = fill(body);
           if (r instanceof HTMLElement) r.focus(); else await r;
-        } catch (e) { console.warn('[クマコマ]', e); body.replaceChildren(pEmpty('読み込めません。開き直してください')); }
+        } catch (e) { console.warn('[クマコマ]', e); body.replaceChildren(pEmpty(T('読み込めません。開き直してください'))); }
       } }, icon ? el('i', { class: 'icon fa ' + icon + ' fa-fw', 'aria-hidden': 'true' }) : initials, count ? el('span', { class: 'mp-count' }, String(count)) : null);
       return btn;
     }));
@@ -1217,11 +1426,11 @@
       const app = document.querySelector('[role="main"] .message-app, #region-main .message-app');
       if (!app) return;
       document.body.classList.add('mp-talk-one');
-      app.before(el('a', { class: 'mp-btn mp-talk-back', href: ROOT + '/message/index.php' }, '← 一覧'));
+      app.before(el('a', { class: 'mp-btn mp-talk-back', href: ROOT + '/message/index.php' }, T('← 一覧')));
       return;
     }
     const rows = await talkRows();
-    mountMain(el('div', { class: 'mp-card' }, el('div', { class: 'mp-card-head' }, el('h3', {}, 'メッセージ')), rows.length ? rows : pEmpty('メッセージなし')), 'メッセージ');
+    mountMain(el('div', { class: 'mp-card' }, el('div', { class: 'mp-card-head' }, el('h3', {}, T('メッセージ'))), rows.length ? rows : pEmpty(T('メッセージなし'))), T('メッセージ'));
     document.body.classList.add('mp-talk-list');
   }
 
@@ -1242,17 +1451,17 @@
     if (self && +self.dataset.userid === userId()) self.classList.add('mp-hidden'); // 自分にメッセージは送らない
     for (const t of tree.querySelectorAll('dt')) if (t.textContent.trim() === 'コースプロファイル') t.textContent = '授業';
     const words = { 'フォーラム投稿': '掲示板に書いたもの', 'フォーラムディスカッション': '掲示板で始めた話題', 'My certificates': '修了証' };
-    for (const a of tree.querySelectorAll('a')) if (words[a.textContent.trim()]) a.textContent = words[a.textContent.trim()];
-    const extra = [...tree.querySelectorAll('.node_category')].filter((c) => /^(プライバシーおよびポリシー|レポート|ログイン活動|モバイルアプリ|Jitsi)$/.test(((c.querySelector('.lead') || {}).textContent || '').trim()));
+    if (!en) for (const a of tree.querySelectorAll('a')) if (words[a.textContent.trim()]) a.textContent = words[a.textContent.trim()];
+    const extra = [...tree.querySelectorAll('.node_category')].filter((c) => /^(プライバシーおよびポリシー|レポート|ログイン活動|モバイルアプリ|Privacy and policies|Reports|Login activity|Mobile app|Jitsi)$/.test(((c.querySelector('.lead') || {}).textContent || '').trim()));
     for (const a of tree.querySelectorAll('a[href*="/blog/index.php"], a[href*="/admin/tool/lp/plans.php"]')) if (a.closest('li')) extra.push(a.closest('li'));
     const editLink = tree.querySelector('a[href*="/user/edit.php"], a[href*="/user/editadvanced.php"]');
     if (editLink && editLink.closest('li')) extra.push(editLink.closest('li'));
-    const settings = el('section', { class: 'node_category card w-100 mb-3' }, el('div', { class: 'card-body' }, el('a', { href: ROOT + '/user/preferences.php' }, '設定')));
+    const settings = el('section', { class: 'node_category card w-100 mb-3' }, el('div', { class: 'card-body' }, el('a', { href: ROOT + '/user/preferences.php' }, T('設定'))));
     tree.append(settings);
     extra.push(settings);
     extra.forEach((x) => x.classList.add('mp-extra'));
     if (extra.length) {
-      const b = el('button', { type: 'button', class: 'mp-btn', onclick: () => { b.textContent = document.body.classList.toggle('mp-show-extra') ? '隠す' : 'ほかの項目'; } }, 'ほかの項目');
+      const b = el('button', { type: 'button', class: 'mp-btn', onclick: () => { b.textContent = document.body.classList.toggle('mp-show-extra') ? T('隠す') : T('ほかの項目'); } }, T('ほかの項目'));
       tree.after(b);
     }
   }
@@ -1267,16 +1476,70 @@
     for (const a of document.querySelectorAll('nav.navbar a.navbar-brand, .drawerheader a.navbar-brand')) {
       if (a.textContent.trim() !== 'md.ku') continue;
       a.classList.add('mp-logo');
-      a.setAttribute('aria-label', 'クマコマ（Homeへ）');
-      a.title = 'Homeへ';
+      a.setAttribute('aria-label', T('クマコマ（Homeへ）'));
+      a.title = T('Homeへ');
       a.replaceChildren(mark(), word());
     }
     // スマホでは元のロゴもメニューも出ないので、同じロゴを出す
     const burger = document.querySelector('nav.navbar [data-toggler="drawers"]');
     if (burger && !document.querySelector('.mp-phone-nav')) {
-      burger.after(el('div', { class: 'mp-phone-nav' }, el('a', { class: 'mp-logo', href: ROOT + '/my/', 'aria-label': 'クマコマ（Homeへ）' }, mark(), word())));
+      burger.after(el('div', { class: 'mp-phone-nav' }, el('a', { class: 'mp-logo', href: ROOT + '/my/', 'aria-label': T('クマコマ（Homeへ）') }, mark(), word())));
       burger.classList.add('mp-hidden'); // 中身は Home だけで、ロゴと同じなので開く必要がない
     }
+  }
+
+  // ---------- 新しい版のお知らせ ----------
+  // Safari では自動で新しくならないので、Home を開いたときに1日1回だけ、配布ページの版の番号を調べる。
+  // 送るのは「ファイルをください」という要求だけ。成績・時間割・ログイン情報・見ているページは送らない
+  const SITE = 'https://by-shiro3.github.io/kumakoma/';
+  const myVersion = () => (typeof GM !== 'undefined' && GM && GM.info && GM.info.script && GM.info.script.version) || '';
+  const isVer = (v) => /^\d+(?:\.\d+){1,3}$/.test(v || '');
+  const updateUrl = (ver) => `${SITE}${isVer(ver) ? '?v=' + ver : ''}#update`;
+  const newer = (a, b) => {
+    const x = a.split('.').map(Number); const y = b.split('.').map(Number);
+    for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+    return false;
+  };
+  async function latestVersion() {
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), 15000);
+    try {
+      const res = await fetch(SITE + 'kumakoma.user.js', { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: stop.signal });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      // 番号は先頭に書いてあるので、そこまで読んだらやめる
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let text = '';
+      while (text.length < 5000) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        text += dec.decode(value, { stream: true });
+        const m = text.match(/@version\s+(\d+(?:\.\d+){1,3})\s/);
+        if (m) return m[1];
+      }
+      return '';
+    } finally { clearTimeout(timer); stop.abort(); }
+  }
+  async function updateNotice() {
+    const ver = myVersion();
+    const root = document.getElementById('mp-root');
+    if (!isVer(ver) || !root) return; // 見本などでは調べない
+    let u = LS.get('upd', {});
+    const age = Date.now() - (u.t || 0);
+    if (age < 0 || age > 24 * 3600e3) {
+      u = { ...u, t: Date.now() };
+      LS.set('upd', u); // 先に時刻を書く。失敗しても、次は1日後
+      try {
+        const v = await latestVersion();
+        if (v) { u = { ...LS.get('upd', {}), v }; LS.set('upd', u); }
+      } catch (e) { console.warn('[クマコマ] 新しい版を調べられませんでした', e); }
+    }
+    if (!isVer(u.v) || !newer(u.v, ver) || u.hide === u.v || document.querySelector('.mp-upd')) return;
+    const bar = el('div', { class: 'mp-upd', role: 'status' },
+      el('span', {}, T('新しい版があります')),
+      el('a', { class: 'mp-btn', href: updateUrl(ver), target: '_blank', rel: 'noopener noreferrer' }, T('更新する')),
+      el('button', { type: 'button', class: 'mp-dl-x', title: T('この版のお知らせを消す'), 'aria-label': T('この版のお知らせを消す'), onclick: () => { LS.set('upd', { ...LS.get('upd', {}), hide: u.v }); bar.remove(); } }, '×'));
+    root.prepend(bar);
   }
 
   // ---------- 作者の印（shiro3）。Mac は上のロゴの隣、スマホはページの一番下 ----------
@@ -1298,10 +1561,10 @@
     const page = document.querySelector('#page');
     if (page) {
       const foot = page.querySelector(':scope > #page-footer');
-      const ver = (typeof GM !== 'undefined' && GM && GM.info && GM.info.script && GM.info.script.version) || '';
-      const box = el('div', { class: 'mp-foot' }, sign('foot'), el('span', {}, `クマコマ ${ver}（非公式）`.replace(' （', '（')), ' ',
-        // 勝手には通信しない。押したときだけ配布ページを開き、版の番号だけを渡す
-        el('a', { class: 'mp-foot-update', href: `https://by-shiro3.github.io/kumakoma/${/^[\d.]+$/.test(ver) ? '?v=' + ver : ''}#update`, target: '_blank', rel: 'noopener noreferrer' }, '更新を確認'));
+      const ver = myVersion();
+      const box = el('div', { class: 'mp-foot' }, sign('foot'), el('span', {}, T`クマコマ ${ver}（非公式）`.replace(' （', '（')), ' ',
+        // 押すと配布ページを開き、版の番号だけを渡す
+        el('a', { class: 'mp-foot-update', href: updateUrl(ver), target: '_blank', rel: 'noopener noreferrer' }, T('更新を確認')));
       if (foot) foot.before(box); else page.append(box);
     }
   }
@@ -1312,10 +1575,10 @@
     if (!main) return;
     document.getElementById('mp-root')?.remove();
     document.body.classList.add('mp-page', 'mp-hide-orig');
-    const toggle = el('button', { type: 'button', class: 'mp-btn mp-orig-toggle', title: `元の${origLabel}`, onclick: () => {
+    const toggle = el('button', { type: 'button', class: 'mp-btn mp-orig-toggle', title: T`元の${origLabel}`, onclick: () => {
       const hidden = document.body.classList.toggle('mp-hide-orig');
-      toggle.textContent = hidden ? '元の画面' : '元の画面を隠す';
-    } }, '元の画面');
+      toggle.textContent = hidden ? T('元の画面') : T('元の画面を隠す');
+    } }, T('元の画面'));
     const root = el('section', { id: 'mp-root', class: 'mp-root' }, node, toggle);
     main.prepend(root);
     // Moodleが読み込み直後にメイン領域を描き直すことがあるので、消えたら戻す
@@ -1331,7 +1594,7 @@
     const tt = timetableCard(courses || [], events, { big });
     const dl = big ? null : deadlinesCard(events);
     const cal = big ? null : calendarCard();
-    mountMain(big ? tt : el('div', { class: 'mp-stack mp-home' }, el('div', { class: 'mp-grid mp-grid-dash' }, tt, dl), cal), big ? 'マイコース' : 'ダッシュボード');
+    mountMain(big ? tt : el('div', { class: 'mp-stack mp-home' }, el('div', { class: 'mp-grid mp-grid-dash' }, tt, dl), cal), big ? T('マイコース') : T('ダッシュボード'));
 
     const madeOn = dayKey(new Date());
     let drawnAt = Date.now();
@@ -1345,7 +1608,7 @@
       if (dl && newE) dl.mpUpdate(events);
       if (e.status === 'rejected') {
         console.warn('[クマコマ] 締切を取得できませんでした', e.reason);
-        if (dl) dl.mpUpdate(events, events ? '更新できませんでした。前回の内容です' : '読み込めませんでした');
+        if (dl) dl.mpUpdate(events, events ? T('更新できませんでした。前回の内容です') : T('読み込めませんでした'));
       }
       if (c.status === 'rejected') {
         console.warn('[クマコマ] コースを取得できませんでした', c.reason);
@@ -1391,7 +1654,7 @@
       const type = ((nameCell.querySelector('.small') || {}).textContent || '').trim();
       const name = ((a || nameCell.querySelector('.rowtitle') || nameCell).textContent || '').trim();
       if (!name) continue;
-      if (/^(総計|コース合計)/.test(name)) { total = { grade, range, pct }; continue; }
+      if (/^(総計|コース合計|Course total)/i.test(name)) { total = { grade, range, pct }; continue; }
       items.push({ name, href: a && a.href, type, grade, range, pct, feedback });
     }
     if (!items.length && !total) return;
@@ -1411,43 +1674,45 @@
       if (i.grade === '') return [];
       if (!has(i.grade)) return [maxOf(i)];
       const m = i.name.match(/[（(]\s*1\s*なら(?:ば)?\s*(出席|合格)\s*[）)]/);
-      if (m && num(i.grade) === 1) return [`✓ ${m[1]}`];
-      if (m && num(i.grade) === 0) return [m[1] === '出席' ? '欠席' : '不合格'];
+      if (m && num(i.grade) === 1) return [`✓ ${T(m[1])}`];
+      if (m && num(i.grade) === 0) return [m[1] === T('出席') ? T('欠席') : T('不合格')];
       return [trim0(i.grade), maxOf(i)];
     };
     const maxOf = (i) => (/\d/.test(i.range) ? el('small', {}, ' / ' + i.range.replace(/^0[–-]/, '')) : null);
 
     const course = shortName((document.title.split('|')[1] || '').trim());
     const row = (i) => el(i.href ? 'a' : 'div', { class: 'mp-gr-row mp-gr-' + level(i), href: i.href || null },
-      el('span', { class: 'mp-gr-type' }, /計算済み|手動/.test(i.type) ? '成績' : (i.type || '—')),
+      el('span', { class: 'mp-gr-type' }, /計算済み|手動|calculated|manual/i.test(i.type) ? T('成績') : (i.type || '—')),
       el('span', { class: 'mp-gr-name' }, stripCourse(has(i.grade) ? nameWithoutDue(i.name) : i.name, course).replace(/[（(]\s*1\s*なら(?:ば)?\s*(出席|合格)\s*[）)]/, ''), i.feedback ? el('span', { class: 'mp-gr-fb' }, i.feedback) : null),
       el('span', { class: 'mp-gr-score' }, scoreOf(i)),
       el('span', { class: 'mp-gr-bar' }, el('span', { style: `width:${Math.max(0, Math.min(100, i.pct || 0))}%` })),
       el('span', { class: 'mp-gr-pct' }, i.pct == null ? '' : `${Math.round(i.pct)}%`));
     const fold = (label, list, open) => (list.length ? el('details', { class: 'mp-gr-fold', open: open ? '' : false },
-      el('summary', {}, `${label}（${list.length}）`), list.map(row)) : null);
+      el('summary', {}, T`${label}（${list.length}）`), list.map(row)) : null);
 
     const head = el('div', { class: 'mp-gr-summary' },
       graded.length + waiting.length
-        ? el('div', { class: 'mp-gr-stat' }, el('span', {}, '採点済み'), el('b', {}, `${graded.length} / ${graded.length + waiting.length}`))
-        : el('span', { class: 'mp-gr-note' }, '点数のつく項目なし'),
-      avg == null ? null : el('div', { class: 'mp-gr-stat' }, el('span', {}, '平均'), el('b', {}, `${avg.toFixed(0)}%`)),
-      total && has(total.grade) ? el('div', { class: 'mp-gr-stat' }, el('span', {}, '合計'), el('b', {}, trim0(total.grade)), maxOf(total)) : null,
-      graded.length && !withPct.length ? el('span', { class: 'mp-gr-note' }, '満点は非公開') : null);
+        ? el('div', { class: 'mp-gr-stat' }, el('span', {}, T('採点済み')), el('b', {}, `${graded.length} / ${graded.length + waiting.length}`))
+        : el('span', { class: 'mp-gr-note' }, T('点数のつく項目なし')),
+      avg == null ? null : el('div', { class: 'mp-gr-stat' }, el('span', {}, T('平均')), el('b', {}, `${avg.toFixed(0)}%`)),
+      total && has(total.grade) ? el('div', { class: 'mp-gr-stat' }, el('span', {}, T('合計')), el('b', {}, trim0(total.grade)), maxOf(total)) : null,
+      graded.length && !withPct.length ? el('span', { class: 'mp-gr-note' }, T('満点は非公開')) : null);
 
     const box = el('div', { id: 'mp-grades', class: 'mp-card mp-gr' + (withPct.length ? '' : ' mp-gr-nopct') },
-      el('div', { class: 'mp-card-head' }, el('h3', {}, course || '評定')), head,
+      el('div', { class: 'mp-card-head' }, el('h3', {}, course || T('評定'))), head,
       el('div', { class: 'mp-gr-list' }, graded.map(row),
-        fold('未採点', waiting, !graded.length),
-        fold('採点対象外', noGrade, false)));
-    mountMain(box, '評定表');
+        fold(T('未採点'), waiting, !graded.length),
+        fold(T('採点対象外'), noGrade, false)));
+    mountMain(box, T('評定表'));
     document.body.classList.add('mp-grades-page');
   }
 
   // ---------- コースページ: 先生の並べ方によらない「日付順」表示 ----------
   const half = (t) => (t || '').replace(/[！-～]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[\s\u3000]+/g, ' ').trim();
-  const DATE_SRC = '(?<!\\d)(?:20)?\\d{2}(?:0[1-9]|1[0-2])(?:[0-2]\\d|3[01])(?!\\d)|\\d{1,2} ?月 ?\\d{1,2} ?日|(?<![\\d/])\\d{1,2}/\\d{1,2}(?![\\d/])';
-  const DOW_SRC = '(?: ?\\([日月火水木金土](?:曜日?)?\\))?';
+  const MON_SRC = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)';
+  const DATE_SRC = '(?<!\\d)(?:20)?\\d{2}(?:0[1-9]|1[0-2])(?:[0-2]\\d|3[01])(?!\\d)|\\d{1,2} ?月 ?\\d{1,2} ?日|(?<![\\d/])\\d{1,2}/\\d{1,2}(?![\\d/])'
+    + `|(?<!\\d)\\d{1,2} ${MON_SRC}(?![A-Za-z])|(?<![A-Za-z])${MON_SRC} \\d{1,2}(?!\\d)`; // 英語で表示すると、週の題名が「30 December - 5 January」になる
+  const DOW_SRC = '(?: ?\\([日月火水木金土](?:曜日?)?\\)| ?\\((?:Sun|Mon|Tue|Wed|Thu|Fri|Sat)[a-z]*\\))?';
   // 締切や更新の日付は授業の日付ではないので除く
   const dropDeadline = (t) => t
     .replace(/\([^()]*更新[^()]*\)/g, '')
@@ -1463,6 +1728,8 @@
       const s = m[0].slice(-6);
       mo = +s.slice(2, 4); d = +s.slice(4);
       if (2000 + +s.slice(0, 2) !== (mo >= 4 ? ay : ay + 1)) return null; // 去年の資料など
+    } else if (/[A-Z]/.test(m[0])) {
+      mo = monthNo(m[0].match(/[A-Za-z]+/)[0]); d = +m[0].match(/\d+/)[0];
     } else [mo, d] = m[0].match(/\d+/g).map(Number);
     if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
     return new Date(mo >= 4 ? ay : ay + 1, mo - 1, d).getTime();
@@ -1478,13 +1745,14 @@
         return z ? `(${z})` : '';
       })
       .replace(new RegExp(`(?:${DATE_SRC})${DOW_SRC}`, 'g'), ' ')
-      .replace(/\([日月火水木金土]曜日?\)/g, '').replace(/ +/g, ' ').trim();
+      .replace(/\([日月火水木金土]曜日?\)/g, '').replace(/ +/g, ' ').trim()
+      .replace(/^[\s~〜、,・–-]+$/, ''); // 「12月30日 - 1月5日」のように、日付だけの題名
     return r || (lessonDate(t) == null ? t : '');
   };
   // 資料名は、先頭の日付だけ除く（途中の日付を消すと文が崩れるので残す）
   const stripLead = (text) => {
     const t = half(text);
-    if (/休講/.test(t) && t.length < 40) return '休講';
+    if (/休講/.test(t) && t.length < 40) return T('休講');
     const r = t.replace(new RegExp(`^(?:${DATE_SRC})${DOW_SRC}(?:の範囲の|の)?[\\s_・、,:]*`), '');
     return r || t;
   };
@@ -1508,7 +1776,7 @@
     const out = t
       .replace(new RegExp(`^(?:[【(\\[] ?${n} ?[】)\\]]|${n})の?[\\s_・:、.-]*`), '')
       .replace(new RegExp(`(.)\\(${n}\\)`), '$1').trim();
-    if (new RegExp(`^${n}$`).test(t)) return '資料'; // 「第9回」だけの資料
+    if (new RegExp(`^${n}$`).test(t)) return T('資料'); // 「第9回」だけの資料
     return out !== t && out.length >= 2 && !/^(?:[はにをでがとも)]|\d+ ?[回週章])/.test(out) ? out : name; // 「第13章・14章」は切らない
   };
   // 「⑫」だけの題名は「第12回」に。「第7回社会の中で」は読みやすいように間をあける
@@ -1537,13 +1805,13 @@
       const title = ((s.querySelector('.sectionname') || {}).textContent || '').trim();
       const items = [];
       const sum = s.querySelector('.summarytext');
-      if (sum && (sum.textContent.trim() || sum.querySelector('img,iframe,video'))) items.push({ mod: 'label', name: plainText(sum) || '説明', node: sum });
+      if (sum && (sum.textContent.trim() || sum.querySelector('img,iframe,video'))) items.push({ mod: 'label', name: plainText(sum) || T('説明'), node: sum });
       for (const a of s.querySelectorAll('li.activity')) {
         const mod = ([...a.classList].find((c) => c.startsWith('modtype_')) || '').slice(8);
         const link = a.querySelector('.activityname a, a.aalink');
         const inst = a.querySelector('.instancename');
         let name = inst ? (inst.firstChild || inst).textContent : '';
-        if (!name.trim()) { const alt = a.querySelector('.activity-altcontent, .description') || a.querySelector('.activity-item'); name = (alt && plainText(alt)) || '説明'; }
+        if (!name.trim()) { const alt = a.querySelector('.activity-altcontent, .description') || a.querySelector('.activity-item'); name = (alt && plainText(alt)) || T('説明'); }
         items.push({ mod, name: half(name), href: link && link.href, node: a, cmid: a.dataset.id });
       }
       if (!items.length) return;
@@ -1575,9 +1843,9 @@
             if (si > 0) it.sec = half(title); // 日付を除くと何かわからなくなるときに使う
             lesson('d' + own[i], { date: own[i] }).items.push(it); return; }
           if (si > 0 && title) topic(half(title)).push(it);
-          else if (/解答|略解|答え/.test(it.name)) topic('解答例').push(it);
-          else if (/^(assign|quiz|workshop)$/.test(it.mod)) topic('課題・テスト').push(it);
-          else topic('お知らせ・その他').push(it);
+          else if (/解答|略解|答え/.test(it.name)) topic(T('解答例')).push(it);
+          else if (/^(assign|quiz|workshop)$/.test(it.mod)) topic(T('課題・テスト')).push(it);
+          else topic(T('お知らせ・その他')).push(it);
         });
       }
     });
@@ -1594,9 +1862,8 @@
   }
 
   function byDateView(sections, pendingById, showOrig) {
-    const WEEK = '日月火水木金土';
-    const md = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
-    const mdw = (t) => `${md(t)}(${WEEK[new Date(t).getDay()]})`;
+    const md = (t) => mdOnly(new Date(t));
+    const mdw = (t) => mdDow(new Date(t));
     const root = el('div', { class: 'mp-bd' });
     const courseName = shortName((document.querySelector('#page-header h1') || {}).textContent || '');
     const today = new Date().setHours(0, 0, 0, 0);
@@ -1614,7 +1881,7 @@
         if (strip && it.sec && /^(?:授業|講義)?の?分?$/.test(name)) name = it.sec; // 「11/17授業分」など
       } else if (strip) name = stripLead(full);
       if (name.length > 60) name = name.slice(0, 58) + '…';
-      const kind = it.mod !== 'label' && !name.includes(MOD_NAME[it.mod]) ? MOD_NAME[it.mod] : null;
+      const kind = it.mod !== 'label' && MOD_NAME[it.mod] && ![MOD_NAME[it.mod], T(MOD_NAME[it.mod])].some((k) => name.toLowerCase().includes(k.toLowerCase())) ? T(MOD_NAME[it.mod]) : null;
       return el(it.href ? 'a' : 'button', {
         class: 'mp-bd-item' + (e && !isClosed(e) ? ' mp-bd-due' : '') + (/休講/.test(full) && full.length < 40 ? ' mp-bd-off' : '') + (it.mod === 'label' ? ' mp-bd-note' : ''),
         href: it.href || null, type: it.href ? null : 'button', title: full.slice(0, 300),
@@ -1638,23 +1905,23 @@
       const row = (g) => el('div', { class: 'mp-bd-row' + (g === newest ? ' mp-bd-new' : '') + (g.items.length === 1 && g.items[0].mod === 'label' ? ' mp-bd-lone' : '') },
         el('div', { class: 'mp-bd-date' },
           g.date
-            ? [el('b', {}, (g.isDeadline ? '〆' : '') + (g.dateTo && g.dateTo !== g.date ? `${md(g.date)}〜${md(g.dateTo)}` : mdw(g.date))),
-              g === newest ? el('span', { class: 'mp-bd-badge' }, g.date === today ? '今日' : '最新') : null,
+            ? [el('b', {}, (g.isDeadline ? (en ? 'Due ' : '〆') : '') + (g.dateTo && g.dateTo !== g.date ? `${md(g.date)}〜${md(g.dateTo)}` : mdw(g.date))),
+              g === newest ? el('span', { class: 'mp-bd-badge' }, g.date === today ? T('今日') : T('最新')) : null,
               shortNo(g) ? el('span', { class: 'mp-bd-no' }, shortNo(g)) : null]
-            : el('b', {}, g.no != null ? `第${g.no}回` : '—')),
+            : el('b', {}, g.no != null ? T`第${g.no}回` : '—')),
         el('div', { class: 'mp-bd-body' },
-          g.titles.length && !shortNo(g) && (g.date || g.titles[0] !== `第${g.no}回`) ? el('div', { class: 'mp-bd-title' }, g.titles.join(' ／ ')) : null,
+          g.titles.length && !shortNo(g) && (g.date || g.titles[0] !== T`第${g.no}回`) ? el('div', { class: 'mp-bd-title' }, g.titles.join(' ／ ')) : null,
           el('div', { class: 'mp-bd-items' }, g.items.map((i) => chip(i, true, g.no)))));
       const future = lessons.filter(isFuture);
       const past = lessons.filter((g) => !isFuture(g));
       const left = lessons.length ? el('div', { class: 'mp-card mp-bd-main' },
-        future.length ? el('details', { class: 'mp-bd-future', open: past.length ? false : '' }, el('summary', {}, `今後の授業（${future.length}）`), future.map(row)) : null,
+        future.length ? el('details', { class: 'mp-bd-future', open: past.length ? false : '' }, el('summary', {}, T`今後の授業（${future.length}）`), future.map(row)) : null,
         past.map(row)) : null;
       const right = topics.length ? el('div', { class: 'mp-bd-side' }, topics.map((t) => el('div', { class: 'mp-card' },
         el('h4', {}, t.name), el('div', { class: 'mp-bd-list' }, t.items.map((i) => chip(i, false)))))) : null;
       root.className = 'mp-bd' + (left && right ? ' mp-bd-two' : '') + (!left ? ' mp-bd-only-side' : '');
       root.replaceChildren(...[left, right].filter(Boolean));
-      if (!left && !right) root.append(el('div', { class: 'mp-card mp-empty' }, '資料なし'));
+      if (!left && !right) root.append(el('div', { class: 'mp-card mp-empty' }, T('資料なし')));
       return lessons;
     };
 
@@ -1707,11 +1974,10 @@
 
     const autoBox = el('label', { class: 'mp-check' },
       el('input', { type: 'checkbox', checked: LS.get('autoCollapse', true) ? '' : false, onchange: (ev) => LS.set('autoCollapse', ev.target.checked) }),
-      '今週・締切前だけ開く');
+      T('今週・締切前だけ開く'));
 
     // 回へジャンプするボタン（押すとその回を開いてスクロール）
     // 回の名前より日付のほうが覚えやすいので、タイトルの日付（12/10、260926、12月1日 など）を読み取って主役にする
-    const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
     const titleOf = (s) => ((s.querySelector('.sectionname') || {}).textContent || '').trim();
     const titleDate = (t) => {
       const n = t.normalize('NFKC');
@@ -1719,12 +1985,13 @@
       if ((m = n.match(/(?:^|\D)(?:20)?(\d{2})(0[1-9]|1[0-2])([0-2]\d|3[01])(?!\d)/))) { mo = +m[2]; d = +m[3]; }
       else if ((m = n.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*日/))) { mo = +m[1]; d = +m[2]; }
       else if ((m = n.match(/(?:^|\D)(\d{1,2})\/(\d{1,2})(?!\d)/))) { mo = +m[1]; d = +m[2]; }
+      else { const t1 = lessonDate(n); return t1 ? new Date(t1) : null; } // 英語の月の名前など
       if (!mo || mo > 12 || !d || d > 31) return null;
       const t0 = new Date();
       const ay = t0.getMonth() + 1 >= 4 ? t0.getFullYear() : t0.getFullYear() - 1; // 年度
       return new Date(mo >= 4 ? ay : ay + 1, mo - 1, d);
     };
-    const fmtMD = (dt) => `${dt.getMonth() + 1}/${dt.getDate()}(${WEEK[dt.getDay()]})`;
+    const fmtMD = mdDow;
     const shortTitle = (s) => {
       const t = titleOf(s).normalize('NFKC');
       const m = t.match(/第\s*\d+\s*(回|週)|^[①-⑳]/);
@@ -1769,16 +2036,16 @@
           const times = [...s.querySelectorAll('li.activity')].map((a) => firstByCm.get(+a.dataset.id)).filter(Boolean);
           if (!times.length) continue;
           const dt = new Date(Math.min(...times) * 1000);
-          b.replaceChildren(el('b', {}, '〆' + fmtMD(dt)), el('small', {}, shortTitle(s)));
-          b.title += '\n（タイトルに日付がないので、この回の課題の締切日を表示しています）';
+          b.replaceChildren(el('b', {}, (en ? 'Due ' : '〆') + fmtMD(dt)), el('small', {}, shortTitle(s)));
+          b.title += T('\n（タイトルに日付がないので、この回の課題の締切日を表示しています）');
           const h = s.querySelector('.sectionname');
-          if (h && !s.querySelector('.mp-sec-date')) h.after(el('span', { class: 'mp-sec-date', title: 'この回の課題の締切日' }, '締切 ' + fmtMD(dt)));
+          if (h && !s.querySelector('.mp-sec-date')) h.after(el('span', { class: 'mp-sec-date', title: T('この回の課題の締切日') }, T`締切 ${fmtMD(dt)}`));
         }
       })();
     }
 
     const box = el('div', { id: 'mp-search', class: 'mp-search' },
-      el('div', { class: 'mp-search-row' }, el('span', { class: 'mp-search-label' }, '回へ移動'), el('span', { class: 'mp-grow' }), autoBox),
+      el('div', { class: 'mp-search-row' }, el('span', { class: 'mp-search-label' }, T('回へ移動')), el('span', { class: 'mp-grow' }), autoBox),
       jumps);
     const list = sections[0].parentElement;
     list.parentElement.insertBefore(box, list);
@@ -1790,12 +2057,12 @@
       const mine = (e) => e.courseId === courseId;
       // 自分で消したものだけが残っているときも、「未提出なし」とは出さずに一覧を出す
       if (events.some((e) => mine(e) && isDue(e) && !isClosed(e)) || hiddenNow().some(mine)) {
-        const card = deadlinesCard(events, '提出物', mine);
+        const card = deadlinesCard(events, T('提出物'), mine);
         card.classList.add('mp-course-dl');
         list.parentElement.insertBefore(card, box);
       } else {
         // 未提出がないときは1行だけ
-        noneDue = el('span', { class: 'mp-none-due' }, events.some((e) => mine(e) && isClosed(e)) ? '受付中の課題なし' : '✓ 未提出なし');
+        noneDue = el('span', { class: 'mp-none-due' }, events.some((e) => mine(e) && isClosed(e)) ? T('受付中の課題なし') : T('✓ 未提出なし'));
       }
     }
 
@@ -1811,7 +2078,7 @@
       const name = a.querySelector('.activityname');
       if (!e || !name || a.querySelector('.mp-act-pill')) continue;
       const r = timeInfo(e);
-      name.append(el('span', { class: 'mp-pill mp-act-pill mp-' + r.level }, e.time > now ? `未提出・${r.text}` : r.text));
+      name.append(el('span', { class: 'mp-pill mp-act-pill mp-' + r.level }, e.time > now ? T`未提出・${r.text}` : r.text));
     }
 
     // 閉じている回にも中身を1行で見せる（開かなくても何があるかわかる）
@@ -1822,7 +2089,7 @@
       const acts = [...s.querySelectorAll('li.activity')].filter((a) => a.querySelector('a.aalink, .activityname a'));
       const peek = el('div', { class: 'mp-peek' });
       if (!acts.length) {
-        peek.append(el('span', { class: 'mp-peek-empty' }, '資料なし'));
+        peek.append(el('span', { class: 'mp-peek-empty' }, T('資料なし')));
       } else {
         for (const a of acts) {
           const link = a.querySelector('.activityname a, a.aalink');
@@ -1832,7 +2099,7 @@
           const mod = ([...a.classList].find((c) => c.startsWith('modtype_')) || '').slice(8);
           const due = pendingById.get(a.dataset.id);
           peek.append(el('a', { class: 'mp-peek-chip' + (due ? ' mp-peek-due' : ''), href: link.href, title: raw.trim() },
-            TYPE[mod] ? el('span', { class: 'mp-peek-type' }, TYPE[mod]) : null,
+            TYPE[mod] ? el('span', { class: 'mp-peek-type' }, T(TYPE[mod])) : null,
             nameText));
         }
       }
@@ -1855,7 +2122,7 @@
       if (save) LS.set('courseView', v);
     };
     bar.append(noneDue || '', el('span', { class: 'mp-grow' }),
-      ...[['date', '日付順'], ['orig', '先生の並び']].map(([v, t]) => el('button', { type: 'button', class: 'mp-seg', 'data-v': v, onclick: () => setView(v) }, t)));
+      ...[['date', '日付順'], ['orig', '先生の並び']].map(([v, t]) => el('button', { type: 'button', class: 'mp-seg', 'data-v': v, onclick: () => setView(v) }, T(t))));
     list.classList.add('mp-orig-list');
     if (sections.length < 2) box.classList.add('mp-hidden');
     list.parentElement.insertBefore(bar, box);
@@ -1915,13 +2182,16 @@
     // 「アンケートは…に終了しました」を、見てすぐわかる形に
     let closed = false;
     const CLOSED = /^アンケートは\s*(\d+)年\s*(\d+)月\s*(\d+)日.{0,8}?(\d{1,2}:\d{2})\s*に終了しました。?\s*(ありがとうございます。?)?$/;
+    const CLOSED_EN = /^(?:This questionnaire |The questionnaire )?closed on \w+, (\d{1,2}) (\w+) (\d{4}), (\d{1,2}):(\d{2}) ([AP]M)\.?(?: Thanks\.?)?$/i;
     const msg = location.pathname.startsWith('/mod/questionnaire/')
-      && [...main.querySelectorAll('div,p')].filter((n) => CLOSED.test(flat(n)) && !n.querySelector('a,button,input')).pop();
+      && [...main.querySelectorAll('div,p')].filter((n) => (CLOSED.test(flat(n)) || CLOSED_EN.test(flat(n))) && !n.querySelector('a,button,input')).pop();
     if (msg) {
-      const [, y, mo, d, time] = flat(msg).match(CLOSED);
-      const day = new Date(+y, mo - 1, +d);
+      const m = flat(msg).match(CLOSED);
+      const x = m ? null : flat(msg).match(CLOSED_EN);
+      const day = m ? new Date(+m[1], m[2] - 1, +m[3], ...m[4].split(':').map(Number))
+        : new Date(+x[3], monthNo(x[2]) - 1, +x[1], (x[4] % 12) + (/p/i.test(x[6]) ? 12 : 0), +x[5]);
       msg.classList.add('mp-hidden');
-      msg.after(el('div', { class: 'mp-card mp-closed' }, el('b', {}, '受付終了'), el('span', {}, `${+mo}/${+d}(${WEEK[day.getDay()]}) ${time} まで`)));
+      msg.after(el('div', { class: 'mp-card mp-closed' }, el('b', {}, T('受付終了')), el('span', {}, T`${`${mdDow(day)} ${hm(day.getTime() / 1000)}`} まで`)));
       closed = true;
     }
     // タブ: 本文に同じボタンがあるもの、終わっていて使えないものは出さない。今のページだけになったら全部いらない
@@ -1930,7 +2200,7 @@
       const links = [...nav.querySelectorAll('.nav-tabs > li:not([data-region="morebutton"]) > a.nav-link, .dropdown-menu a.dropdown-item')];
       const inMain = new Set([...main.querySelectorAll('a[href]')].map((a) => a.href));
       const left = links.filter((a) => {
-        const drop = !a.classList.contains('active') && (inMain.has(a.href) || (closed && /回答する/.test(flat(a))));
+        const drop = !a.classList.contains('active') && (inMain.has(a.href) || (closed && /回答する|Answer the questions/.test(flat(a))));
         if (drop) (a.closest('li') || a).classList.add('mp-hidden');
         return !drop;
       });
@@ -1955,7 +2225,9 @@
       const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
       for (let t = w.nextNode(); t; t = w.nextNode()) {
         t.data = t.data.replace(/(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日\s*\(([日月火水木金土])曜日\)/g,
-          (m, y, mo, d, dow) => `${+y === new Date().getFullYear() ? '' : y + '/'}${+mo}/${+d}(${dow})`);
+          (m, y, mo, d, dow) => `${+y === new Date().getFullYear() ? '' : y + '/'}${+mo}/${+d}(${dow})`)
+          .replace(/(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day, (\d{1,2}) ([A-Z][a-z]+) (\d{4})/g, (all, d, mo, y) => (monthNo(mo)
+            ? mdDow(new Date(+y, monthNo(mo) - 1, +d)) + (+y === new Date().getFullYear() ? '' : ' ' + y) : all));
       }
     }
     // 読む文章がほとんどないページに「要約」はいらない
@@ -1979,16 +2251,16 @@
     if (!items.length) return;
     const row = (i) => el('a', { class: 'mp-go-row', href: `${ROOT}/grade/report/user/index.php?id=${i.id}` },
       el('span', { class: 'mp-tag', style: tagStyle(i.id, i.name) }, i.name), el('span', { class: 'mp-grow' }),
-      /\d/.test(i.grade) ? el('b', {}, i.grade) : el('b', { class: 'mp-go-none', title: '合計なし' }, '—'));
+      /\d/.test(i.grade) ? el('b', {}, i.grade) : el('b', { class: 'mp-go-none', title: T('合計なし') }, '—'));
     const has = (i) => /\d/.test(i.grade);
     const now = items.filter((i) => i.now && has(i));
     const none = items.filter((i) => i.now && !has(i));
     const old = items.filter((i) => !i.now).sort((a, b) => has(b) - has(a));
     mountMain(el('div', { class: 'mp-card' },
-      el('div', { class: 'mp-card-head' }, el('h3', {}, '成績一覧')),
+      el('div', { class: 'mp-card-head' }, el('h3', {}, T('成績一覧'))),
       now.map(row),
-      none.length ? el('details', { class: 'mp-gr-fold', open: now.length ? false : '' }, el('summary', {}, `点数なし（${none.length}）`), none.map(row)) : null,
-      old.length ? el('details', { class: 'mp-gr-fold', open: now.length || none.length ? false : '' }, el('summary', {}, `その他（${old.length}）`), old.map(row)) : null), '成績一覧');
+      none.length ? el('details', { class: 'mp-gr-fold', open: now.length ? false : '' }, el('summary', {}, T`点数なし（${none.length}）`), none.map(row)) : null,
+      old.length ? el('details', { class: 'mp-gr-fold', open: now.length || none.length ? false : '' }, el('summary', {}, T`その他（${old.length}）`), old.map(row)) : null), T('成績一覧'));
     document.body.classList.add('mp-grades-page');
   }
 
@@ -2056,6 +2328,10 @@ body.mp-page #page-header{display:none!important}
 
 /* カード・レイアウト */
 .mp-root{margin:0 0 12px}
+.mp-upd{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:6px 6px 6px 14px;border-radius:12px;background:#fff4ea;border:1px solid #f6c99f;color:#7a2e08;font-size:14px;font-weight:600}
+.mp-upd>span{flex:1;min-width:0}
+.mp-upd .mp-btn{flex:none;background:#c2410c;border-color:#c2410c;color:#fff;text-decoration:none}
+.mp-upd .mp-dl-x{margin-right:0;color:#7a2e08}
 .mp-stack{display:flex;flex-direction:column;gap:14px}
 .mp-grid{display:grid;gap:14px;align-items:start}
 .mp-grid-dash{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
@@ -2575,7 +2851,7 @@ td.latesubmission,td.overdue{background:var(--mp-red-bg)!important;color:var(--m
 .discussion-list>tbody>tr>.topic .p-3{padding:0!important}
 .discussion-list>tbody>tr>.topic a{font-size:16px;line-height:1.4}
 .discussion-list>tbody>tr>.author,.discussion-list>tbody>tr>td:first-child,.discussion-list>tbody>tr>td:last-child,.discussion-list>tbody>tr>td:nth-child(5):not(:has([data-mp-replies])){display:none}
-.discussion-list>tbody>tr>td:nth-child(5)::before{content:"返信 "}
+.discussion-list>tbody>tr>td:nth-child(5)::before{content:"${T('返信 ')}"}
 .discussion-list>tbody>tr>td:nth-child(5) *{display:inline}
 .discussion-list>tbody>tr img.userpicture{display:none}
 .discussion-list>tbody>tr .author-info{display:flex;gap:10px;margin:0!important}
@@ -2684,7 +2960,9 @@ body.mp-talk-list.mp-hide-orig [role="main"] > :not(#mp-root){display:none!impor
   // ---------- 起動 ----------
   async function main() {
     if (!isLoggedIn() || !sesskey()) return;
+    en = !/^ja/i.test(document.documentElement.lang || 'ja');
     injectCSS();
+    document.body.classList.toggle('mp-en', en);
     const restored = restoreSettings(); // 待たずに先へ進む。読めたら時間割だけ出し直す
     rememberDone();
     const cls = document.body.classList;
@@ -2705,6 +2983,7 @@ body.mp-talk-list.mp-hide-orig [role="main"] > :not(#mp-root){display:none!impor
     tidyNotices();
     syncOffsets();
     showPage();
+    if (isDash) updateNotice();
     if (isDash || isMyCourses) return;
 
     // ほかのページ：締切バーは前回の内容をすぐ出す

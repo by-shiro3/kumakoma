@@ -28,6 +28,9 @@ ul.topics{list-style:none;padding:0}
   const INSTALL = new URL('./#install', location.href).href;
   const q = new URLSearchParams(location.search);
   const view = q.get('v') || 'home';
+  const en = q.get('lang') === 'en'; // Moodle を英語で表示しているときの見本（授業や課題の名前は、先生が書いたままなので日本語）
+  if (en) document.documentElement.lang = 'en';
+  const evName = (n, t, m) => (!en ? n : m === 'questionnaire' ? `${n} (Questionnaire Closes)` : t === 'due' ? `${n} is due` : `${n} closes`);
   const id = +(q.get('id') || 6);
   const DAY = 86400;
   const mid = new Date(); mid.setHours(0, 0, 0, 0);
@@ -43,7 +46,7 @@ ul.topics{list-style:none;padding:0}
     [105, 1, 'questionnaire', 'close', '質問・コメント入力フォーム', 6 * DAY + 61200], [106, 2, 'assign', 'due', '実験ノートの提出', 9 * DAY + 86340],
     [107, 9, 'quiz', 'close', '確認テスト', 12 * DAY + 86340], [108, 5, 'assign', 'due', '章末問題', 15 * DAY + 32400],
     [109, 10, 'quiz', 'close', '授業小テスト', 18 * DAY + 86340], [110, 7, 'assign', 'due', '期末レポート', 40 * DAY + 86340],
-  ].map(([i, c, m, t, n, at]) => ({ id: i, name: n, timesort: T0 + at, timestart: T0 + at, url: url(m, i), action: { url: url(m, i), actionable: true }, course: { id: c, fullname: full(c) }, eventtype: t, modulename: m }));
+  ].map(([i, c, m, t, n, at]) => ({ id: i, name: evName(n, t, m), timesort: T0 + at, timestart: T0 + at, url: url(m, i), action: { url: url(m, i), actionable: true }, course: { id: c, fullname: full(c) }, eventtype: t, modulename: m }));
   const NOTICE = [
     [6, 'mod_assign', 'assign_notification', `採点されました`, '第11回レポート', 1, 0],
     [3, 'mod_forum', 'posts', `${names[3]}: 次回の教室は302です`, '次回の教室は302です', 3, 0],
@@ -71,7 +74,7 @@ ul.topics{list-style:none;padding:0}
     if (!saved[term]) { saved[term] = { '0-1': 1, '0-2': 5, '1-2': 3, '1-3': 7, '2-1': 6, '2-2': 8, '3-3': 2, '3-4': 2, '4-1': 4, '4-2': 9, '4-4': 10 }; localStorage.setItem('mp:ttTerms', JSON.stringify(saved)); localStorage.setItem('mp:at:ttTerms', String(Date.now())); }
     Object.keys(localStorage).filter((k) => k.startsWith('mp:cache:')).forEach((k) => localStorage.removeItem(k));
   } catch { /* なし */ }
-  window.GM = { info: { script: { version: '（見本）' } } };
+  window.GM = { info: { script: { version: en ? '(demo)' : '（見本）' } } };
 
   // 授業のページ：Moodle の並びに近い形を作る（クマコマが日付順に並べ替える）
   const esc = (s) => s;
@@ -79,7 +82,7 @@ ul.topics{list-style:none;padding:0}
   const sec = (n, title, body) => `<li class="section course-section main" id="section-${n}" data-id="${n}"><div class="section-item"><h3 class="sectionname">${title}</h3><div class="course-content-item-content show"><ul class="section">${body}</ul></div></div></li>`;
   const themes = ['角運動量', '剛体の運動', '慣性モーメント', '重心と二体問題', '衝突', '仕事とエネルギー', '振動'];
   const coursePage = () => {
-    let h = sec(0, '一般', act('resource', 900, 'シラバス') + act('forum', 901, 'アナウンスメント') + act('url', 902, '参考書のページ'));
+    let h = sec(0, en ? 'General' : '一般', act('resource', 900, 'シラバス') + act('forum', 901, en ? 'Announcements' : 'アナウンスメント') + act('url', 902, '参考書のページ'));
     for (let k = 6; k >= 0; k--) {
       const d = new Date(mid.getTime() - (k * 7 + 1) * DAY * 1000);
       const no = 12 - k;
@@ -92,7 +95,7 @@ ul.topics{list-style:none;padding:0}
   };
   const gradesPage = () => {
     const rows = [['課題', '第9回レポート', '18.00', '0–20', '90.00 %'], ['課題', '第10回レポート', '15.00', '0–20', '75.00 %'], ['小テスト', '第10回 小テスト', '10.00', '0–10', '100.00 %'], ['課題', '第11回レポート', '17.00', '0–20', '85.00 %'], ['小テスト', '第11回 小テスト', '7.00', '0–10', '70.00 %'], ['課題', '第12回レポート', '-', '0–20', '-']];
-    return `<table class="user-grade"><tbody>${rows.map(([t, n, g, r, p], i) => `<tr><th class="column-itemname item"><span class="small">${t}</span><a href="${url('assign', 700 + i)}">${n}</a></th><td class="column-grade">${g}</td><td class="column-range">${r}</td><td class="column-percentage">${p}</td><td class="column-feedback"></td></tr>`).join('')}</tbody></table>`;
+    return `<table class="user-grade"><tbody>${rows.map(([t, n, g, r, p], i) => `<tr><th class="column-itemname item"><span class="small">${en ? { 課題: 'Assignment', 小テスト: 'Quiz' }[t] || t : t}</span><a href="${url('assign', 700 + i)}">${n}</a></th><td class="column-grade">${g}</td><td class="column-range">${r}</td><td class="column-percentage">${p}</td><td class="column-feedback"></td></tr>`).join('')}</tbody></table>`;
   };
   const back = here + location.search;
   history.replaceState(null, '', view === 'course' ? `/course/view.php?id=${id}` : view === 'grades' ? `/grade/report/user/index.php?id=${id}` : '/my/');
@@ -104,15 +107,16 @@ ul.topics{list-style:none;padding:0}
     const link = document.getElementById('demo-install'); link.href = INSTALL; link.target = '_top';
     if (window.top !== window) b.classList.add('shot'); // 配布ページの中で動かすときは、下の案内を出さない
     if (q.has('shot')) b.classList.add('shot');
+    if (en) { document.querySelector('#demo-note span').textContent = 'Demo (made-up courses)'; link.textContent = 'How to install'; document.querySelector('.userinitials').textContent = 'Me'; }
     const main = document.querySelector('[role="main"]');
     const h1 = document.querySelector('#page-header h1');
-    const tabs = `<div class="secondary-navigation"><nav class="moremenu navigation"><ul class="nav more-nav nav-tabs"><li class="nav-item" data-key="coursehome"><a class="nav-link${view === 'course' ? ' active' : ''}" href="${location.origin}/course/view.php?id=${id}">コース</a></li><li class="nav-item" data-key="grades"><a class="nav-link${view === 'grades' ? ' active' : ''}" href="${location.origin}/grade/report/user/index.php?id=${id}">評定</a></li></ul></nav></div>`;
+    const tabs = `<div class="secondary-navigation"><nav class="moremenu navigation"><ul class="nav more-nav nav-tabs"><li class="nav-item" data-key="coursehome"><a class="nav-link${view === 'course' ? ' active' : ''}" href="${location.origin}/course/view.php?id=${id}">${en ? 'Course' : 'コース'}</a></li><li class="nav-item" data-key="grades"><a class="nav-link${view === 'grades' ? ' active' : ''}" href="${location.origin}/grade/report/user/index.php?id=${id}">${en ? 'Grades' : '評定'}</a></li></ul></nav></div>`;
     if (view === 'home') { b.id = 'page-my-index'; b.classList.add('pagelayout-mydashboard'); h1.textContent = 'ダッシュボード'; }
     else if (view === 'course') { b.id = 'page-course-view-topics'; b.classList.add('pagelayout-course', 'path-course', 'path-course-view', `course-${id}`); h1.textContent = names[id]; document.querySelector('#page-header').insertAdjacentHTML('afterend', tabs); main.innerHTML = coursePage(); }
     else { b.id = 'page-grade-report-user-index'; b.classList.add('pagelayout-report', 'path-grade', `course-${id}`); document.title = `ユーザレポート | ${full(id)} | md.ku`; h1.textContent = names[id]; document.querySelector('#page-header').insertAdjacentHTML('afterend', tabs); main.innerHTML = gradesPage(); }
     const sc = document.createElement('script'); sc.src = SCRIPT; b.append(sc);
   };
-  const go = (v, i) => { location.href = `${here}?v=${v}${i ? '&id=' + i : ''}${q.has('shot') ? '&shot=1' : ''}`; };
+  const go = (v, i) => { location.href = `${here}?v=${v}${i ? '&id=' + i : ''}${en ? '&lang=en' : ''}${q.has('shot') ? '&shot=1' : ''}`; };
   document.addEventListener('click', (ev) => {
     const a = ev.target.closest('a[href]');
     if (!a || a.closest('#demo-note')) return;
@@ -123,7 +127,7 @@ ul.topics{list-style:none;padding:0}
     if (u.pathname === '/my/') go('home');
     else if (u.pathname === '/course/view.php') go('course', i);
     else if (/\/grade\/report\/user/.test(u.pathname)) go('grades', i);
-    else { const s = document.querySelector('#demo-note span'); s.textContent = '見本なので、この先は開きません'; }
+    else { const s = document.querySelector('#demo-note span'); s.textContent = en ? 'This is a demo, so it stops here' : '見本なので、この先は開きません'; }
   }, true);
   document.addEventListener('submit', (ev) => { if (!ev.target.closest('.mp-p-form')) ev.preventDefault(); }, true);
 })();
