@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         クマコマ
 // @namespace    kumakoma
-// @version      0.20.0
+// @version      0.21.0
 // @description  熊大の Moodle を見やすくする非公式ツール（時間割・提出物・カレンダー・日付順のコースページ）
 // @author       shiro3
 // @homepageURL  https://by-shiro3.github.io/kumakoma/
@@ -51,7 +51,7 @@
   // 時間割などの設定は、Moodle 側の保存領域が消されても残るように
   // ① 拡張機能（Userscripts / Tampermonkey）の保存領域（サイトからは消せない）
   // ② IndexedDB　③ localStorage の3か所に同じものを書いておく
-  const KEEP = ['timetable', 'ttNames', 'autoCollapse', 'courseView', 'hidden'];
+  const KEEP = ['timetable', 'ttTerms', 'ttNames', 'autoCollapse', 'courseView', 'hidden'];
   const hasGM = typeof GM !== 'undefined' && GM && typeof GM.setValue === 'function';
   function idb() {
     return new Promise((ok, ng) => {
@@ -123,10 +123,13 @@
     for (const wait of [0, 300, 900, 2500]) {
       if (wait) await sleep(wait);
       const rs = await Promise.all(KEEP.map(restoreKey));
-      const tt = rs[KEEP.indexOf('timetable')];
-      if (tt.found) settled = true;
-      if (rs.some((r) => r.changed)) tell();
-      if (!rs.some((r) => r.failed) && (tt.found || wait >= 900)) break;
+      const found = rs[KEEP.indexOf('timetable')].found || rs[KEEP.indexOf('ttTerms')].found;
+      const failed = rs.some((r) => r.failed);
+      if (!failed) moveOldTT();
+      const first = found && !settled; // 今の学期の分がまだ空のときも、「読み込み中」から進めるために知らせる
+      if (found) settled = true;
+      if (first || rs.some((r) => r.changed)) tell();
+      if (!failed && (found || wait >= 900)) break;
     }
     if (!settled) { settled = true; tell(); }
   }
@@ -275,6 +278,26 @@
     const y = (m <= 3 ? d.getFullYear() - 1 : d.getFullYear()) % 100;
     return `(${y}${m >= 4 && m <= 9 ? '前' : '後'})`;
   }
+
+  const termName = (d) => currentTermTag(d).replace(/[()]/g, ''); // 「26後」
+  // 分類の名前がその学期のものか。「理学部(26後)」のほか、「2026後期GSIS」のような書き方もある
+  const inTerm = (cat, name) => (cat || '').includes(`(${name})`)
+    || new RegExp(`20${name.slice(0, 2)}(?:年度?)?${name.slice(2)}学?期`).test(cat || '');
+  const hasTerm = (cat) => /\(\d{2}[前後]\)|20\d{2}(?:年度?)?[前後]学?期/.test(cat || '');
+
+  // 時間割は学期ごとに持つ：{ '26後': { '0-1': コースid } }
+  // v0.20.0 までは 'timetable' に1つだけだったので、最後に直した日の学期のものとして引き継ぐ（元の保存は消さない）
+  function ttAll() {
+    const all = LS.get('ttTerms', null);
+    if (all) return all;
+    const old = LS.get('timetable', null);
+    if (!old) return {};
+    let t = 0;
+    try { t = +localStorage.getItem('mp:at:timetable') || 0; } catch { /* なし */ }
+    return { [termName(t ? new Date(t) : undefined)]: old };
+  }
+  const saveTT = (term, tt) => LS.set('ttTerms', { ...ttAll(), [term]: tt });
+  function moveOldTT() { if (LS.get('ttTerms', null) === null && LS.get('timetable', null)) LS.set('ttTerms', ttAll()); }
 
   // 授業ごとの色（時間割・リスト・カレンダーで共通）
   // 科目名から分野を推測して、同じ分野は同じ色にそろえる（上から順に判定）
@@ -638,7 +661,9 @@
   // ---------- 部品: 時間割 ----------
   function timetableCard(courses, events, { big = false } = {}) {
     const box = el('div', { class: 'mp-card mp-tt-card' + (big ? ' mp-tt-big' : '') });
-    const term = currentTermTag();
+    const now = termName();
+    let term = now; // 見ている学期。ふだんは今の学期
+    let failed = false; // 授業の一覧を読み込めなかった
     let editing = false;
     let showAll = false;
     let editDay = 0; // スマホの編集では1日ずつ出す
@@ -648,7 +673,7 @@
     function index() {
       byId.clear();
       for (const c of courses) byId.set(c.id, c);
-      const ids = Object.values(LS.get('timetable', {}));
+      const ids = Object.values(ttAll()[term] || {});
       const names = LS.get('ttNames', {});
       // 名前を控えておく。コース一覧が取れなかったときも、この名前で時間割を出す
       if (ids.some((id) => byId.has(id) && names[id] !== byId.get(id).name)) {
@@ -664,7 +689,7 @@
     }
 
     async function exportTT() {
-      const text = 'MoodlePlus時間割:' + JSON.stringify({ t: LS.get('timetable', {}), n: LS.get('ttNames', {}) });
+      const text = 'クマコマ時間割:' + JSON.stringify({ terms: ttAll(), n: LS.get('ttNames', {}) });
       try { await navigator.clipboard.writeText(text); alert('時間割をコピーしました。メモ帳などに貼って保管してください。'); }
       catch { prompt('下の文字を全部コピーして保管してください', text); }
     }
@@ -672,26 +697,33 @@
       const text = prompt('コピーしておいたバックアップを貼り付けてください');
       if (!text) return;
       try {
-        const d = JSON.parse(text.trim().replace(/^MoodlePlus時間割:/, ''));
-        if (!d || typeof d.t !== 'object') throw new Error();
-        LS.set('timetable', d.t);
-        LS.set('ttNames', d.n || {});
-        for (const id of Object.values(d.t)) {
-          if (!byId.has(id)) byId.set(id, { id, name: (d.n || {})[id] || 'コース', url: `${ROOT}/course/view.php?id=${id}`, cat: '' });
-        }
+        const d = JSON.parse(text.trim().replace(/^(?:クマコマ|MoodlePlus)時間割:/, '')); // 前の名前のときのバックアップも読める
+        const isMap = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+        if (!isMap(d) || !(isMap(d.terms) ? Object.entries(d.terms).every(([k, v]) => /^\d{2}[前後]$/.test(k) && isMap(v)) : isMap(d.t))) throw new Error();
+        if (d.terms) LS.set('ttTerms', { ...ttAll(), ...d.terms }); else saveTT(term, d.t);
+        LS.set('ttNames', { ...LS.get('ttNames', {}), ...(isMap(d.n) ? d.n : {}) });
+        index();
         draw();
       } catch { alert('読み込めませんでした。コピーした文字をそのまま貼り付けてください。'); }
     }
 
     function draw() {
-      const tt = LS.get('timetable', {});
+      const all = ttAll();
+      const tt = all[term] || {};
+      // ほかの学期の時間割もあるときだけ、題名の横で切りかえられるようにする
+      const order = (n) => +n.slice(0, 2) * 2 + (n.endsWith('後') ? 1 : 0);
+      const terms = [...new Set([now, term, ...Object.keys(all).filter((n) => Object.keys(all[n]).length)])].sort((a, b) => order(b) - order(a));
       const used = Object.keys(tt).filter((k) => byId.has(tt[k]));
       const maxPeriod = Math.max(editing ? 5 : 4, ...used.map((k) => +k.split('-')[1]), editing ? 6 : 0);
       const dayCount = (editing || used.some((k) => k.startsWith('5-'))) ? 6 : 5;
-      const options = courses.filter((c) => showAll || c.cat.includes(term));
+      const options = courses.filter((c) => showAll || inTerm(c.cat, term));
+      const noTerm = showAll ? [] : courses.filter((c) => !hasTerm(c.cat)); // 学期がわからない授業も選べるように、後ろに出す
 
       const head = el('div', { class: 'mp-card-head' },
-        el('h3', {}, `時間割 ${term.replace(/[()]/g, '')}`),
+        terms.length > 1 && !editing
+          ? el('h3', {}, '時間割 ', el('select', { class: 'mp-tt-term', 'aria-label': '学期', onchange: (ev) => { term = ev.target.value; index(); draw(); } },
+            terms.map((n) => el('option', { value: n, selected: n === term ? '' : false }, n))))
+          : el('h3', {}, `時間割 ${term}`),
         el('span', { class: 'mp-head-actions' },
           el('button', { type: 'button', class: 'mp-btn' + (editing ? ' mp-btn-primary' : ''), onclick: () => { editing = !editing; draw(); } },
             editing ? '完了' : '編集')));
@@ -708,16 +740,18 @@
         const c = byId.get(tt[key]);
         const [d, p] = key.split('-');
         const sel = el('select', { class: 'mp-tt-select', 'aria-label': `${DAYS[d]}曜${p}限`, onchange: (ev) => {
-          const t = LS.get('timetable', {});
+          const t = { ...(ttAll()[term] || {}) };
           if (ev.target.value) t[key] = +ev.target.value; else delete t[key];
-          LS.set('timetable', t);
+          saveTT(term, t);
           const n = LS.get('ttNames', {});
           for (const id of Object.values(t)) if (byId.has(id)) n[id] = byId.get(id).name;
           LS.set('ttNames', n);
           draw();
         } }, el('option', { value: '' }, '—'));
-        const opts = c && !options.includes(c) ? [c, ...options] : options;
-        for (const o of opts) sel.append(el('option', { value: o.id, selected: c && c.id === o.id ? '' : false }, o.name));
+        const opts = c && !options.includes(c) && !noTerm.includes(c) ? [c, ...options] : options;
+        const opt = (o) => el('option', { value: o.id, selected: c && c.id === o.id ? '' : false }, o.name);
+        sel.append(...opts.map(opt));
+        if (noTerm.length) sel.append(el('optgroup', { label: '学期の印がないもの' }, noTerm.map(opt)));
         return sel;
       };
       // スマホの編集：横に動かさなくてよいように、曜日を選んで1日分だけ出す
@@ -754,19 +788,22 @@
       if (!used.length && !editing && !settled) {
         // 保存の読み込みが終わる前に「まだありません」と出さない（空のまま登録して上書きするのも防ぐ）
         box.append(el('div', { class: 'mp-empty' }, '読み込み中…'));
+      } else if (!used.length && !editing && failed && !courses.length) {
+        box.append(el('div', { class: 'mp-empty' }, '授業を読み込めませんでした。ページを開き直してください'));
       } else if (!used.length && !editing) {
         box.append(el('div', { class: 'mp-empty-state' },
-          el('p', {}, '一度登録すると、ここから授業を開けます。'),
+          el('p', {}, terms.length > 1 && term === now ? `新しい学期です。${term}の時間割を登録してください。` : '一度登録すると、ここから授業を開けます。'),
           el('button', { type: 'button', class: 'mp-btn mp-btn-primary', onclick: () => { editing = true; draw(); } }, '時間割を登録する')));
       } else {
+        if (editing && failed && !courses.length) box.append(el('div', { class: 'mp-dl-note' }, '授業を読み込めませんでした。ページを開き直してください'));
         box.append(editing && isPhone() ? dayForm() : grid);
         if (foot) box.append(foot);
       }
 
       // 時間割に入っていないコース
       const placed = new Set(Object.values(tt));
-      const rest = courses.filter((c) => c.cat.includes(term) && !placed.has(c.id));
-      const others = courses.filter((c) => !c.cat.includes(term) && !placed.has(c.id));
+      const rest = courses.filter((c) => inTerm(c.cat, term) && !placed.has(c.id));
+      const others = courses.filter((c) => !inTerm(c.cat, term) && !placed.has(c.id));
       if (rest.length || others.length) {
         const det = el('details', { class: 'mp-others', open: big && !isPhone() ? '' : false },
           el('summary', {}, rest.length ? `時間割外（${rest.length}）・その他（${others.length}）` : `その他（${others.length}）`),
@@ -779,11 +816,12 @@
     box.mpEditing = () => editing;
     box.mpUpdate = (c, e) => {
       const first = !courses.length; // 選べるコースがまだなかったときは、編集中でも出し直す
-      if (c) courses = c;
+      if (c) { courses = c; failed = false; }
       if (e) events = e;
       index();
       if (!editing || first) draw();
     };
+    box.mpFail = () => { failed = true; if (!courses.length) draw(); };
     document.addEventListener('mp-restored', () => box.mpUpdate());
     index();
     draw();
@@ -884,8 +922,8 @@
   // 今学期の授業の中身（資料や課題の名前）。閲覧の記録は残らない
   function getMaterials() {
     return cached('materials', 24 * 3600e3, async () => {
-      const term = currentTermTag();
-      const queue = (await getCourses()).filter((c) => (c.cat || '').includes(term));
+      const term = termName();
+      const queue = (await getCourses()).filter((c) => inTerm(c.cat, term));
       const out = [];
       await Promise.all([0, 1].map(async () => {
         for (let c = queue.shift(); c; c = queue.shift()) {
@@ -927,8 +965,8 @@
       const words = fold(input.value).split(' ').filter(Boolean);
       if (!words.length) { list.replaceChildren(pEmpty('言葉を入力してください')); return; }
       const hit = (...t) => { const s = foldAll(t.join(' ')); return words.every((w) => s.includes(w)); };
-      const term = currentTermTag();
-      const cs = courses.filter((c) => hit(c.name)).sort((a, b) => (b.cat || '').includes(term) - (a.cat || '').includes(term));
+      const term = termName();
+      const cs = courses.filter((c) => hit(c.name)).sort((a, b) => inTerm(b.cat, term) - inTerm(a.cat, term));
       const es = events.filter((e) => hit(e.name, e.course));
       const dueUrls = new Set(es.map((e) => cmidOf(e.url)));
       // 名前に合うものを先に、授業名だけに合うものは授業の行にまかせる
@@ -1261,7 +1299,9 @@
     if (page) {
       const foot = page.querySelector(':scope > #page-footer');
       const ver = (typeof GM !== 'undefined' && GM && GM.info && GM.info.script && GM.info.script.version) || '';
-      const box = el('div', { class: 'mp-foot' }, sign('foot'), el('span', {}, `クマコマ ${ver}（非公式）`.replace(' （', '（')));
+      const box = el('div', { class: 'mp-foot' }, sign('foot'), el('span', {}, `クマコマ ${ver}（非公式）`.replace(' （', '（')), ' ',
+        // 勝手には通信しない。押したときだけ配布ページを開き、版の番号だけを渡す
+        el('a', { class: 'mp-foot-update', href: `https://by-shiro3.github.io/kumakoma/${/^[\d.]+$/.test(ver) ? '?v=' + ver : ''}#update`, target: '_blank', rel: 'noopener noreferrer' }, '更新を確認'));
       if (foot) foot.before(box); else page.append(box);
     }
   }
@@ -1307,7 +1347,10 @@
         console.warn('[クマコマ] 締切を取得できませんでした', e.reason);
         if (dl) dl.mpUpdate(events, events ? '更新できませんでした。前回の内容です' : '読み込めませんでした');
       }
-      if (c.status === 'rejected') console.warn('[クマコマ] コースを取得できませんでした', c.reason);
+      if (c.status === 'rejected') {
+        console.warn('[クマコマ] コースを取得できませんでした', c.reason);
+        tt.mpFail();
+      }
     };
     refresh();
     // 提出物を消した・戻したとき：時間割の「あと◯日」も合わせる（一覧とカレンダーは自分で直す）
@@ -1924,14 +1967,14 @@
   function renderGradeOverview(courses) {
     const table = document.querySelector('#overview-grade');
     if (!table) return;
-    const term = currentTermTag();
+    const term = termName();
     const cat = new Map(courses.map((c) => [c.id, c.cat]));
     const items = [...table.querySelectorAll('tbody tr')].map((tr) => {
       const a = tr.querySelector('td a');
       if (!a) return null;
       const id = +new URL(a.href).searchParams.get('id');
       const grade = (tr.querySelector('td.c1') || {}).textContent || '';
-      return { id, name: shortName(a.textContent), grade: grade.trim(), now: (cat.get(id) || '').includes(term) };
+      return { id, name: shortName(a.textContent), grade: grade.trim(), now: inTerm(cat.get(id), term) };
     }).filter(Boolean);
     if (!items.length) return;
     const row = (i) => el('a', { class: 'mp-go-row', href: `${ROOT}/grade/report/user/index.php?id=${i.id}` },
@@ -2595,6 +2638,8 @@ td.latesubmission,td.overdue{background:var(--mp-red-bg)!important;color:var(--m
 .mp-sign svg{display:block;width:auto}
 .mp-sign-top{display:inline-flex;align-items:center;padding-left:12px;border-left:1px solid var(--mp-line)}
 .mp-sign-top svg{height:12px}
+.mp-foot-update{display:inline-block;padding:8px 6px;font-size:13px}
+.mp-tt-term{font:inherit;color:inherit;border:1px solid var(--mp-line);border-radius:8px;background:var(--mp-card);padding:2px 6px;min-height:36px}
 .mp-foot{text-align:center;font-size:11px;color:var(--mp-gray);padding:18px 0 6px}
 .mp-sign-foot{display:none;justify-content:center;padding-bottom:4px}
 .mp-sign-foot svg{height:13px}

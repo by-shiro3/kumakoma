@@ -7,4 +7,4 @@
 - 通信する相手は熊大の Moodle だけです。提出や回答を代わりにすることはありません
 - 熊本大学とも Moodle Pty Ltd とも関係ありません。「Moodle」は Moodle Pty Ltd の商標です
 
-作者 shiro3 ／ 試用版 0.20.0
+作者 shiro3 ／ 試用版 0.21.0

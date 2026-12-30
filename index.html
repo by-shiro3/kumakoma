@@ -27,6 +27,12 @@ h2,h3,.lead{text-wrap:balance}
 .inapp{display:none;background:#241c18;color:#fff;padding:14px 24px;font-weight:600;line-height:1.6}
 .inapp.on{display:block}
 
+.upd{background:#fff3e4;border-bottom:1px solid #f3d3ae}
+.upd[hidden],.upd .file[hidden]{display:none}
+.upd .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px 28px;flex-wrap:wrap;padding-top:18px;padding-bottom:18px}
+.upd .wrap>div{flex:1 1 300px}
+.upd b{font-size:19px}.upd p{font-size:15px;line-height:1.7}
+
 .hero{background:var(--deep);color:#fff;overflow:hidden;position:relative}
 .hero::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='360'%3E%3Cg fill='%23c44a18'%3E%3Crect x='6' y='6' width='108' height='108' rx='16'/%3E%3Crect x='246' y='6' width='108' height='228' rx='16'/%3E%3Crect x='126' y='126' width='108' height='108' rx='16'/%3E%3Crect x='366' y='246' width='108' height='108' rx='16'/%3E%3Crect x='6' y='246' width='108' height='108' rx='16'/%3E%3C/g%3E%3C/svg%3E") -40px -60px}
 .hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;align-items:center;padding-top:64px;padding-bottom:72px}
@@ -134,6 +140,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);padding:30px 0 56px;colo
 </head>
 <body>
 <div class="inapp" id="inapp" role="alert"></div>
+<div class="upd" id="update" role="status" hidden><div class="wrap"><div><b id="upd-t"></b><p id="upd-p"></p></div><a class="file" id="upd-b" href="kumakoma.user.js" hidden>新しい版を開く</a></div></div>
 <header class="hero"><div class="wrap">
   <div>
     <h1 class="name" aria-label="クマコマ"><svg class="m" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="9" height="9" rx="2.5" fill="#d9744a"/><rect x="24" y="1" width="9" height="9" rx="2.5" fill="#d9744a"/><rect x="1" y="12.5" width="9" height="9" rx="2.5" fill="#d9744a"/><rect x="12.5" y="24" width="9" height="9" rx="2.5" fill="#d9744a"/><rect x="24" y="24" width="9" height="9" rx="2.5" fill="#d9744a"/><rect x="12.5" y="1" width="9" height="20.5" rx="2.5" fill="#ffffff"/><rect x="24" y="12.5" width="9" height="9" rx="2.5" fill="#ffc27a"/><rect x="1" y="24" width="9" height="9" rx="2.5" fill="#ffc27a"/></svg><svg class="w" viewBox="0 0 164 41" aria-hidden="true"><g fill="none" stroke="#ffffff" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(0 0)" d="M15 4C13 12 9 18 4 22M13.5 10H34C32 24 24 33 11 37"/><path transform="translate(41 0)" d="M4 9H36C32 18 27 23 20 28M12.5 20.5L25 36"/><path transform="translate(82 0)" d="M6 9H34V35M5 35H34"/><path transform="translate(123 0)" d="M4 9H36C32 18 27 23 20 28M12.5 20.5L25 36"/></g><rect x="87.5" y="16.8" width="10.5" height="10.5" rx="3" fill="#ffc27a"/></svg></h1>
@@ -224,7 +231,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);padding:30px 0 56px;colo
 <div class="wrap">
 <section id="install">
   <h2>入れ方</h2>
-  <p class="h2p">使っているものを選んでください。</p>
+  <p class="h2p">使っているものを選んでください。Moodle を日本語で表示している人向けです。</p>
   <div class="tabs" role="tablist" aria-label="使っているもの">
     <button role="tab" id="t-iphone" aria-controls="p-iphone">iPhone・iPad</button>
     <button role="tab" id="t-mac" aria-controls="p-mac">Mac の Safari</button>
@@ -234,7 +241,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);padding:30px 0 56px;colo
   </div>
 
   <div class="panel" role="tabpanel" id="p-iphone" aria-labelledby="t-iphone">
-    <p class="state">Safari で使います。iPhone の Chrome では動きません。</p>
+    <p class="state">Safari で使います（iOS 16.4 以上）。iPhone の Chrome では動きません。</p>
     <ol>
       <li>App Store で無料の <a href="https://apps.apple.com/jp/app/userscripts/id1463298887">Userscripts</a> を入れて、一度開く</li>
       <li>「設定」→「アプリ」→「Safari」→「機能拡張」→「Userscripts」をオンにする</li>
@@ -288,9 +295,9 @@ footer{margin-top:96px;border-top:1px solid var(--line);padding:30px 0 56px;colo
 <div class="two">
 <section>
   <h2>動作の確認</h2>
-  <p class="h2p">試用版 0.20.0 で確かめたものです。</p>
+  <p class="h2p">今の版は 0.21.0（試用版）です。実機で確かめた端末を書いています。</p>
   <table class="chk">
-    <tr><th>iPhone の Safari</th><td class="ok">確認ずみ</td></tr>
+    <tr><th>iPhone の Safari</th><td class="ok">0.20.0 で確認ずみ</td></tr>
     <tr><th>Mac の Safari</th><td>まだ</td></tr>
     <tr><th>Windows の Chrome・Edge</th><td>まだ</td></tr>
     <tr><th>Mac の Chrome</th><td>まだ</td></tr>
@@ -300,7 +307,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);padding:30px 0 56px;colo
 <section>
   <h2>安心して使うために</h2>
   <ul class="safe">
-    <li>通信する相手は熊大の Moodle だけ。成績や時間割を作者に送りません。</li>
+    <li>通信する相手は熊大の Moodle だけ。成績や時間割を作者に送りません。「更新を確認」を押したときだけ、このページが開きます。</li>
     <li>提出や、小テスト・アンケートの回答を代わりにすることはありません。</li>
     <li>時間割は、自分のブラウザの中にだけ保存されます。</li>
     <li>締切は目安です。大事なものは授業のページでも確かめてください。</li>
@@ -317,6 +324,8 @@ footer{margin-top:96px;border-top:1px solid var(--line);padding:30px 0 56px;colo
   <details><summary>表示がおかしい、すぐ元に戻したい</summary><p>Userscripts か Tampermonkey でクマコマをオフにして Moodle を開き直すと、元の画面に戻ります。</p></details>
   <details><summary>やめたい</summary><p>Userscripts か Tampermonkey からクマコマを削除してください。Moodle の中身には影響しません。</p></details>
   <details><summary>不具合を知らせたい</summary><p>Instagram の shiro3 へ、端末・ブラウザ・ページの一番下に出る「クマコマ」の番号を添えて送ってください。成績や名前が写った画像は送らないでください。</p></details>
+  <details><summary>新しい版にしたい</summary><p>Moodle のページの一番下にある「更新を確認」を押すと、新しい版があるかわかります。Safari（iPhone・Mac）では自動で新しくならないので、ときどき見てください。入れ直しても、時間割は残ります。</p></details>
+  <details><summary>Moodle を英語で表示している</summary><p>日本語の表示に合わせて作っているので、締切の名前や、小テストを終えたかどうかが正しく出ないことがあります。日本語の表示に変えて使ってください。</p></details>
   <details><summary>急に動かなくなった</summary><p>大学側の Moodle が変わると、動かなくなることがあります。直した版が出るまでは、クマコマをオフにして元の画面で使ってください。</p></details>
   </div>
 </section>
@@ -355,6 +364,26 @@ footer{margin-top:96px;border-top:1px solid var(--line);padding:30px 0 56px;colo
     f.src = 'demo.html'; f.title = 'クマコマの見本';
     play.replaceWith(f);
   });
+  // Moodle の「更新を確認」から来たとき：今の版と、置いてある版をくらべる
+  const mine = (new URLSearchParams(location.search).get('v') || '').match(/^\d+(\.\d+){1,3}$/);
+  if (mine || location.hash === '#update') {
+    const put = (t, p, btn) => {
+      document.getElementById('upd-t').textContent = t;
+      document.getElementById('upd-p').textContent = p;
+      document.getElementById('upd-b').hidden = !btn;
+      document.getElementById('update').hidden = false;
+    };
+    const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+    const how = ios || (/Macintosh/.test(ua) && !/Chrome\/|Firefox\//.test(ua))
+      ? 'ボタンを押すと英語の文字が出ます。その画面で、アドレスバーの横から「Userscripts」を開き、出てきた案内を押してください。時間割は残ります。'
+      : 'ボタンを押し、出てきた画面で「更新」か「再インストール」を押してください。時間割は残ります。';
+    fetch('kumakoma.user.js', { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(); return r.text(); }).then((t) => {
+      const latest = t.match(/@version\s+([\d.]+)/)[1];
+      if (!mine) put(`今の版は ${latest} です`, 'Moodle のページの一番下の番号とくらべてください。違っていたら、下のボタンから入れ直せます。', true);
+      else if (newer(latest, mine[0])) put(`新しい版 ${latest} があります（今は ${mine[0]}）`, how, true);
+      else put(`最新の版です（${mine[0]}）`, 'このまま使ってください。', false);
+    }).catch(() => put('確認できませんでした', '少し待ってから、もう一度開いてください。', false));
+  }
   // Instagram などの中の画面や、iPhone の Safari 以外では入れられない
   const box = document.getElementById('inapp');
   const say = (t) => { box.textContent = t; box.classList.add('on'); };
