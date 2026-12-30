@@ -4,70 +4,227 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>クマコマ｜熊大の Moodle を見やすく</title>
-<meta name="description" content="熊大の Moodle（md.ku）に時間割と提出物の一覧を出す、無料の非公式ツールです。">
+<meta name="description" content="熊大の Moodle（md.ku）に、時間割・提出物・カレンダーを出す無料の非公式ツール。入れる前に見本をさわれます。">
+<meta name="theme-color" content="#b83c0b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="クマコマ｜熊大の Moodle を見やすく">
+<meta property="og:description" content="時間割・提出物・カレンダーがすぐ見える、無料の非公式ツール">
+<meta property="og:url" content="https://by-shiro3.github.io/kumakoma/">
+<meta property="og:image" content="https://by-shiro3.github.io/kumakoma/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <style>
-:root{--ink:#2a211c;--sub:#6d6059;--line:#eaded4;--bg:#fffaf5;--card:#fff;--deep:#b83c0b;--mid:#f58a1f;--pale:#fbd3a8}
+:root{--ink:#241c18;--sub:#655a54;--line:#e4dedb;--deep:#b83c0b;--mid:#f58a1f}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.8 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;-webkit-text-size-adjust:100%;word-break:auto-phrase}
 a{color:var(--deep)}
-.wrap{max-width:960px;margin:0 auto;padding:0 20px}
-.inapp{display:none;background:var(--deep);color:#fff;padding:14px 20px;font-weight:600;line-height:1.6}
+img{display:block;max-width:100%;height:auto}
+h1,h2,h3,p{margin:0}
+h2,h3,.lead{text-wrap:balance}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+:focus-visible{outline:3px solid var(--mid);outline-offset:3px}
+.inapp{display:none;background:#241c18;color:#fff;padding:14px 24px;font-weight:600;line-height:1.6}
 .inapp.on{display:block}
-header{display:grid;grid-template-columns:1fr 300px;gap:48px;align-items:center;padding:56px 0 48px}
-.name{display:flex;align-items:center;gap:14px;margin:0;font-size:46px;line-height:1.1;letter-spacing:.02em}
-.name .m{width:60px;height:60px;flex:none}.name .w{width:208px;height:52px}
-.lead{font-size:21px;font-weight:600;line-height:1.6;margin:22px 0 10px}
-.small{color:var(--sub);font-size:15px;margin:0}
-.btn{display:inline-block;margin:24px 0 12px;background:var(--deep);color:#fff;text-decoration:none;font-weight:700;padding:14px 26px;border-radius:12px}
-.btn:hover{background:#9a3109}
-:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
-.shot{margin:0}.shot img{display:block;width:100%;height:auto;border-radius:26px;border:1px solid var(--line)}
-.shot figcaption{font-size:13px;color:var(--sub);text-align:center;margin-top:8px}
-section{padding:40px 0;border-top:1px solid var(--line)}
-h2{font-size:26px;line-height:1.4;margin:0 0 18px}
-h3{font-size:18px;margin:0 0 4px}
-.can{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
-.can p{margin:0;color:var(--sub);font-size:16px}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-.tabs button{font:inherit;font-weight:600;font-size:16px;min-height:44px;padding:6px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--deep);border-color:var(--deep);color:#fff}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+
+.hero{background:var(--deep);color:#fff;overflow:hidden;position:relative}
+.hero::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='360'%3E%3Cg fill='%23c44a18'%3E%3Crect x='6' y='6' width='108' height='108' rx='16'/%3E%3Crect x='246' y='6' width='108' height='228' rx='16'/%3E%3Crect x='126' y='126' width='108' height='108' rx='16'/%3E%3Crect x='366' y='246' width='108' height='108' rx='16'/%3E%3Crect x='6' y='246' width='108' height='108' rx='16'/%3E%3C/g%3E%3C/svg%3E") -40px -60px}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;align-items:center;padding-top:64px;padding-bottom:72px}
+.name{display:flex;align-items:center;gap:12px;line-height:1}
+.name .m{width:44px;height:44px}.name .w{width:152px;height:38px}
+.lead{font-size:clamp(29px,3.1vw,40px);font-weight:800;line-height:1.35;margin:30px 0 16px}
+.hero .txt{line-height:1.8}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:8px 26px;border-radius:14px;font-weight:700;text-decoration:none;background:#fff;color:#a8350a}
+.btn:hover{background:#ffeedd}
+.btn.sub{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}.btn.sub:hover{background:#fff2}
+.hero .small{font-size:14px;line-height:1.7}
+.hero :focus-visible{outline-color:#fff}
+.scene{position:relative;padding:0 0 34px 0;margin-right:-130px}
+.scene .pc{border-radius:12px;width:100%;box-shadow:0 18px 50px #4a140066}
+.scene .ph{position:absolute;left:-34px;bottom:0;width:27%;min-width:120px;border-radius:20px;border:5px solid #241c18;box-shadow:0 14px 34px #4a140080}
+
+.day{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:-36px;position:relative;background:#fff;border-radius:20px;padding:12px;box-shadow:0 6px 28px #4a140024}
+.koma{display:flex;flex-direction:column;justify-content:space-between;min-height:92px;padding:11px 13px;border-radius:11px;background:var(--c);color:var(--t);text-decoration:none;line-height:1.35}
+.koma small{font-size:13px;font-weight:600}.koma b{font-size:17px}
+.koma:hover{box-shadow:inset 0 0 0 2px var(--t)}
+.tt{--c:#efe7f8;--t:#54309a}.dl{--c:#e2edfb;--t:#1d4a87}.cal{--c:#def0ee;--t:#1c5f57}.co{--c:#fbecd9;--t:#85480f}.no{--c:#e4f3e4;--t:#286330}.se{--c:#e5e6f9;--t:#333c93}
+
+section{padding:88px 0 0}
+h2{font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.4}
+.h2p{color:var(--sub);margin-top:8px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:32px}
+.tile{background:var(--c);border-radius:24px;padding:30px 30px 0;overflow:hidden;display:flex;flex-direction:column}
+.per{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;color:var(--t)}
+.per span{background:var(--t);color:#fff;border-radius:7px;padding:1px 9px;font-size:14px}
+.tile h3{font-size:24px;font-weight:800;line-height:1.45;margin:12px 0 6px}
+.tile .tx{font-size:16px;line-height:1.75;margin-bottom:24px}
+.pic{margin:auto auto 0;width:min(100%,340px);height:372px;overflow:hidden;border-radius:14px 14px 0 0;background:#fff;box-shadow:0 8px 28px #0000001f}
+.pic img{width:100%}
+.more{display:grid;grid-template-columns:repeat(3,1fr);gap:26px 32px;margin:44px 0 0;padding:0;list-style:none}
+.more li{font-size:16px;line-height:1.75;color:var(--sub)}
+.more b{display:block;color:var(--ink);font-size:17px}
+
+.try{margin-top:96px;padding:0;background:#2b1a12;color:#fff}
+.try .wrap{display:grid;grid-template-columns:1fr 360px;gap:64px;align-items:center;padding-top:64px;padding-bottom:64px}
+.try p{margin-top:14px;color:#ecdfd7}
+.try ul{margin:18px 0 0;padding:0;list-style:none}
+.try li{padding:9px 0;border-top:1px solid #ffffff2b}
+.phone{width:360px;height:680px;border:8px solid #000;border-radius:40px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #6b5448}
+.phone iframe{width:100%;height:100%;border:0;display:block}
+.play{display:block;position:relative;height:100%;text-decoration:none}
+.play::after{content:"";position:absolute;inset:0;background:#2b1a1266}
+.play span{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap}
+.play:hover .btn{background:#ffeedd}
+
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 14px}
+.tabs button{font:inherit;font-weight:700;font-size:16px;min-height:48px;padding:6px 20px;border-radius:12px;border:0;background:#f3efed;color:var(--ink);cursor:pointer}
+.tabs button:hover{background:#e9e2de}
+.tabs button[aria-selected=true]{background:var(--deep);color:#fff}
+.panel{border:1px solid var(--line);border-radius:22px;padding:32px 34px}
 .panel[hidden]{display:none}
-ol{margin:0;padding-left:1.5em}ol li{margin-bottom:14px}ol li:last-child{margin-bottom:0}
-.note{color:var(--sub);font-size:15px;display:block}
-.state{margin:0 0 16px;font-size:15px;color:var(--sub)}
-ul{margin:0;padding-left:1.3em}ul li{margin-bottom:8px}
-details{border-bottom:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:600}details p{margin:8px 0 0}
-footer{padding:28px 0 48px;border-top:1px solid var(--line);color:var(--sub);font-size:14px}
-@media (max-width:760px){header{grid-template-columns:1fr;gap:28px;padding:32px 0}.name .m{width:50px;height:50px}.name .w{width:172px;height:43px}.lead{font-size:19px}.shot{max-width:270px;margin:0 auto}.can{grid-template-columns:1fr;gap:18px}.panel{padding:18px 16px}}
+.state{font-weight:700;margin-bottom:20px}
+.panel ol{margin:0;padding:0;list-style:none;counter-reset:s}
+.panel li{counter-increment:s;position:relative;padding:0 0 26px 58px;min-height:62px}
+.panel li:last-child{padding-bottom:0;min-height:38px}
+.panel li::before{content:counter(s);position:absolute;left:0;top:-3px;width:38px;height:38px;border-radius:11px;background:#fbdcbb;color:#8c2e06;font-weight:800;display:grid;place-items:center;line-height:1}
+.panel li:last-child::before{background:var(--deep);color:#fff}
+.panel li:not(:last-child)::after{content:"";position:absolute;left:18px;top:41px;bottom:9px;width:2px;background:#fbdcbb}
+.note{display:block;color:var(--sub);font-size:15px;line-height:1.7;margin-top:2px}
+.file{display:flex;width:fit-content;align-items:center;min-height:50px;margin:10px 0 6px;padding:6px 22px;border-radius:12px;background:var(--deep);color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
+.file:hover{background:#96300a}
+code{font-size:.92em;background:#f3efed;padding:2px 7px;border-radius:6px}
+
+.chk{width:100%;border-collapse:collapse;margin-top:24px}
+.chk th,.chk td{text-align:left;padding:13px 4px;border-bottom:1px solid var(--line);font-weight:400}
+.chk td{text-align:right;color:var(--sub)}.chk .ok{color:#286330;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:64px}
+.safe{margin:24px 0 0;padding:0;list-style:none}
+.safe li{padding:13px 0;border-bottom:1px solid var(--line);line-height:1.7}
+.faq{max-width:760px;margin-top:20px}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:700;padding:16px 0}
+details p{padding:0 0 18px;color:var(--sub)}
+footer{margin-top:96px;border-top:1px solid var(--line);padding:30px 0 56px;color:var(--sub);font-size:14px}
+
+@media (max-width:860px){
+  .wrap{padding:0 20px}
+  .hero .wrap{grid-template-columns:minmax(0,1fr);gap:34px;padding-top:34px;padding-bottom:66px}
+  .lead{margin-top:24px}
+  .btn{flex:1 1 auto}
+  .scene{margin:0 -70px 0 34px}
+  .day{grid-template-columns:repeat(3,1fr);gap:6px;padding:10px}
+  .koma{min-height:78px;padding:9px 11px}.koma b{font-size:15.5px}
+  section{padding-top:68px}
+  .tiles{grid-template-columns:minmax(0,1fr);gap:16px}
+  .tile{padding:24px 20px 0;border-radius:20px}.tile h3{font-size:22px}
+  .pic{height:auto;max-height:400px}
+  .more{grid-template-columns:1fr;gap:18px}
+  .try{margin-top:72px}
+  .try .wrap{grid-template-columns:minmax(0,1fr);gap:32px;padding-top:52px;padding-bottom:0}
+  .phone{width:min(100%,300px);height:380px;margin:0 auto;border-bottom:0;border-radius:36px 36px 0 0}
+  .two{grid-template-columns:minmax(0,1fr);gap:68px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr}.tabs button{padding:6px 8px}.tabs button:first-child{grid-column:1/-1}
+  .panel{padding:24px 18px}.panel li{padding-left:52px}
+  .file{font-size:16px;padding:6px 18px}
+  footer{margin-top:72px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <div class="inapp" id="inapp" role="alert"></div>
-<div class="wrap">
-<header>
+<header class="hero"><div class="wrap">
   <div>
-    <h1 class="name" aria-label="クマコマ"><svg class="m" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="24" y="1" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="1" y="12.5" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="12.5" y="24" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="24" y="24" width="9" height="9" rx="2.5" fill="#fbd3a8"/><rect x="12.5" y="1" width="9" height="20.5" rx="2.5" fill="#c2410c"/><rect x="24" y="12.5" width="9" height="9" rx="2.5" fill="#f58a1f"/><rect x="1" y="24" width="9" height="9" rx="2.5" fill="#f58a1f"/></svg><svg class="w" viewBox="0 0 164 41" aria-hidden="true"><g fill="none" stroke="#c2410c" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(0 0)" d="M15 4C13 12 9 18 4 22M13.5 10H34C32 24 24 33 11 37"/><path transform="translate(41 0)" d="M4 9H36C32 18 27 23 20 28M12.5 20.5L25 36"/><path transform="translate(82 0)" d="M6 9H34V35M5 35H34"/><path transform="translate(123 0)" d="M4 9H36C32 18 27 23 20 28M12.5 20.5L25 36"/></g><rect x="87.5" y="16.8" width="10.5" height="10.5" rx="3" fill="#f58a1f"/></svg></h1>
-    <p class="lead">熊大の Moodle を開くと、<br>時間割と提出物がすぐ見える。</p>
-    <p class="small">無料・広告なし。熊本大学とも Moodle とも関係のない、学生が作った非公式のツールです。</p>
-    <a class="btn" href="#install">入れ方を見る</a>
-    <p class="small">試用版 0.20.0</p>
+    <h1 class="name" aria-label="クマコマ"><svg class="m" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="9" height="9" rx="2.5" fill="#d9744a"/><rect x="24" y="1" width="9" height="9" rx="2.5" fill="#d9744a"/><rect x="1" y="12.5" width="9" height="9" rx="2.5" fill="#d9744a"/><rect x="12.5" y="24" width="9" height="9" rx="2.5" fill="#d9744a"/><rect x="24" y="24" width="9" height="9" rx="2.5" fill="#d9744a"/><rect x="12.5" y="1" width="9" height="20.5" rx="2.5" fill="#ffffff"/><rect x="24" y="12.5" width="9" height="9" rx="2.5" fill="#ffc27a"/><rect x="1" y="24" width="9" height="9" rx="2.5" fill="#ffc27a"/></svg><svg class="w" viewBox="0 0 164 41" aria-hidden="true"><g fill="none" stroke="#ffffff" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(0 0)" d="M15 4C13 12 9 18 4 22M13.5 10H34C32 24 24 33 11 37"/><path transform="translate(41 0)" d="M4 9H36C32 18 27 23 20 28M12.5 20.5L25 36"/><path transform="translate(82 0)" d="M6 9H34V35M5 35H34"/><path transform="translate(123 0)" d="M4 9H36C32 18 27 23 20 28M12.5 20.5L25 36"/></g><rect x="87.5" y="16.8" width="10.5" height="10.5" rx="3" fill="#ffc27a"/></svg></h1>
+    <p class="lead">熊大の Moodle を、<br>ひと目でわかる画面に。</p>
+    <p class="txt">時間割、提出物、カレンダーが、開いてすぐ見えます。スマホでもパソコンでも使えます。</p>
+    <div class="btns"><a class="btn" href="#install">入れ方を見る</a><a class="btn sub" href="demo.html">見本をさわる</a></div>
+    <p class="small">無料・広告なし。学生が作った非公式のツールで、熊本大学とも Moodle とも関係ありません。</p>
   </div>
-  <figure class="shot"><img src="home.jpg" width="692" height="1499" alt="クマコマを入れた Moodle の画面。上に時間割、下に提出物が期限の順に並んでいる"><figcaption>見本の画面（授業は架空のものです）</figcaption></figure>
-</header>
-
-<section>
-  <h2>できること</h2>
-  <div class="can">
-    <div><h3>時間割から授業へ</h3><p>最初に1回登録すると、マスを押すだけで授業のページが開きます。</p></div>
-    <div><h3>提出物を期限の順に</h3><p>全部の授業の締切を1つの一覧で。4週間分のカレンダーもあります。</p></div>
-    <div><h3>授業のページを日付順に</h3><p>いちばん新しい回に印がつきます。先生の並びにも戻せます。</p></div>
+  <div class="scene">
+    <img class="pc" src="pc.jpg" width="1280" height="800" alt="パソコンの画面。左に時間割、右に期限の近い順の提出物">
+    <img class="ph" src="home.jpg" width="686" height="1498" alt="スマホの画面。上に時間割、下に提出物">
   </div>
-</section>
+</div></header>
 
+<main>
+<div class="wrap">
+  <nav class="day" aria-label="できること">
+    <a class="koma tt" href="#k1"><small>1限</small><b>時間割</b></a>
+    <a class="koma dl" href="#k2"><small>2限</small><b>提出物</b></a>
+    <a class="koma cal" href="#k3"><small>3限</small><b>カレンダー</b></a>
+    <a class="koma co" href="#k4"><small>4限</small><b>授業のページ</b></a>
+    <a class="koma no" href="#k5"><small>5限</small><b>通知</b></a>
+    <a class="koma se" href="#k6"><small>6限</small><b>検索</b></a>
+  </nav>
+
+  <section>
+    <h2>入れると、こう変わります</h2>
+    <p class="h2p">画面はすべて見本で、授業は架空のものです。</p>
+    <div class="tiles">
+    <article class="tile tt" id="k1">
+      <p class="per"><span>1限</span>時間割</p>
+      <h3>マスを押すと、授業が開く</h3>
+      <p class="tx">最初に1回登録するだけ。今日の曜日と、近い締切もマスの中に出ます。</p>
+      <div class="pic"><img src="timetable.jpg" width="662" height="754" loading="lazy" alt="時間割の画面。月曜から金曜のマスに授業名が色分けで並ぶ"></div>
+    </article>
+    <article class="tile dl" id="k2">
+      <p class="per"><span>2限</span>提出物</p>
+      <h3>全部の授業の締切が、近い順</h3>
+      <p class="tx">残り日数つき。終わったものは × で消せます。</p>
+      <div class="pic"><img src="deadlines.jpg" width="662" height="1050" loading="lazy" alt="提出物の一覧。日付ごとに時刻、授業名、課題名、残り日数が並ぶ"></div>
+    </article>
+    <article class="tile cal" id="k3">
+      <p class="per"><span>3限</span>カレンダー</p>
+      <h3>今週から4週間を、ひと目で</h3>
+      <p class="tx">点の色は授業の色。日付を押すと、その日の締切が出ます。</p>
+      <div class="pic"><img src="calendar.jpg" width="662" height="916" loading="lazy" alt="4週間分のカレンダー。締切のある日に点がつき、選んだ日の締切が下に出る"></div>
+    </article>
+    <article class="tile co" id="k4">
+      <p class="per"><span>4限</span>授業のページ</p>
+      <h3>資料が日付順。最新の回が一番上</h3>
+      <p class="tx">どの授業も同じ形でそろいます。元の「先生の並び」にも戻せます。</p>
+      <div class="pic"><img src="course.jpg" width="676" height="1290" loading="lazy" alt="授業のページ。新しい回から順に、講義スライドや小テストが並ぶ"></div>
+    </article>
+    <article class="tile no" id="k5">
+      <p class="per"><span>5限</span>通知</p>
+      <h3>どの授業のことか、すぐわかる</h3>
+      <p class="tx">授業名つきで1件ずつ。締切・掲示板・教材などで絞れます。</p>
+      <div class="pic"><img src="notice.jpg" width="662" height="912" loading="lazy" alt="通知の一覧。授業名の色つきの札と、内容、時刻が並ぶ"></div>
+    </article>
+    <article class="tile se" id="k6">
+      <p class="per"><span>6限</span>検索</p>
+      <h3>全部の授業から、資料を探せる</h3>
+      <p class="tx">授業・課題・資料の名前で探せます。「力学 レポ」のような途中までの言葉でも大丈夫。</p>
+      <div class="pic"><img src="search.jpg" width="662" height="930" loading="lazy" alt="検索の画面。「力学 レポ」で課題と資料が見つかっている"></div>
+    </article>
+    </div>
+    <ul class="more">
+      <li><b>評定もまとめて</b>採点済みの数と平均が、いちばん上に出ます。</li>
+      <li><b>0時の締切は前の日に</b>「前日の24:00」と出すので、1日まちがえません。</li>
+      <li><b>文字は大きめ、余白は少なめ</b>スマホでも、拡大せずに読めます。</li>
+    </ul>
+  </section>
+</div>
+
+<section class="try" id="try"><div class="wrap">
+  <div>
+    <h2>入れる前に、さわれます</h2>
+    <p>架空の授業で、本物のクマコマが動きます。ログインはいりません。</p>
+    <ul>
+      <li>時間割のマスを押して、授業のページへ</li>
+      <li>カレンダーの日付を押して、その日の締切を見る</li>
+      <li>右上の虫めがねで「レポート」と探す</li>
+    </ul>
+  </div>
+  <div class="phone"><a class="play" id="play" href="demo.html"><img src="home.jpg" width="686" height="1498" loading="lazy" alt=""><span class="btn">見本を動かす</span></a></div>
+</div></section>
+
+<div class="wrap">
 <section id="install">
   <h2>入れ方</h2>
+  <p class="h2p">使っているものを選んでください。</p>
   <div class="tabs" role="tablist" aria-label="使っているもの">
     <button role="tab" id="t-iphone" aria-controls="p-iphone">iPhone・iPad</button>
     <button role="tab" id="t-mac" aria-controls="p-mac">Mac の Safari</button>
@@ -81,7 +238,7 @@ footer{padding:28px 0 48px;border-top:1px solid var(--line);color:var(--sub);fon
     <ol>
       <li>App Store で無料の <a href="https://apps.apple.com/jp/app/userscripts/id1463298887">Userscripts</a> を入れて、一度開く</li>
       <li>「設定」→「アプリ」→「Safari」→「機能拡張」→「Userscripts」をオンにする</li>
-      <li>このページを Safari で開き、<a href="kumakoma.user.js">クマコマのファイル</a>を押す<span class="note">英語の文字がたくさん出れば合っています</span></li>
+      <li>このページを Safari で開き、下のボタンでクマコマのファイルを開く<a class="file" href="kumakoma.user.js">クマコマのファイルを開く</a><span class="note">英語の文字がたくさん出れば合っています</span></li>
       <li>その画面のまま、アドレスバーの横のボタン →「Userscripts」を開き、出てきた案内を押して入れる<span class="note">使ってよいか聞かれたら「許可」を選びます</span></li>
       <li><a href="https://md.kumamoto-u.ac.jp/my/">Moodle</a> を Safari で開き、もう一度「Userscripts」を開いて、このサイトを「常に許可」にする</li>
       <li>Moodle を開き直す。左上がクマコマのロゴになれば完了</li>
@@ -92,7 +249,7 @@ footer{padding:28px 0 48px;border-top:1px solid var(--line);color:var(--sub);fon
     <ol>
       <li>App Store で無料の <a href="https://apps.apple.com/jp/app/userscripts/id1463298887">Userscripts</a> を入れて、一度開く</li>
       <li>Safari の「設定」→「機能拡張」で「Userscripts」にチェックを入れる</li>
-      <li><a href="kumakoma.user.js">クマコマのファイル</a>を押す<span class="note">英語の文字がたくさん出れば合っています</span></li>
+      <li>下のボタンでクマコマのファイルを開く<a class="file" href="kumakoma.user.js">クマコマのファイルを開く</a><span class="note">英語の文字がたくさん出れば合っています</span></li>
       <li>その画面のまま、アドレスバーの近くの Userscripts のアイコンを押し、出てきた案内から入れる</li>
       <li><a href="https://md.kumamoto-u.ac.jp/my/">Moodle</a> を開き、同じアイコンから「このWebサイトで常に許可」を選んで、開き直す</li>
     </ol>
@@ -103,7 +260,7 @@ footer{padding:28px 0 48px;border-top:1px solid var(--line);color:var(--sub);fon
     <ol>
       <li><a href="https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo">Tampermonkey</a> を Chrome に追加する</li>
       <li>Tampermonkey のアイコンを右クリック →「拡張機能を管理」→「ユーザー スクリプトを許可する」をオンにする<span class="note">ここを忘れると動きません。アイコンがないときは、パズルの形のボタンの中にあります</span></li>
-      <li><a href="kumakoma.user.js">クマコマのファイル</a>を押し、出てきた画面で「インストール」を押す</li>
+      <li>下のボタンを押し、出てきた画面で「インストール」を押す<a class="file" href="kumakoma.user.js">クマコマのファイルを開く</a></li>
       <li><a href="https://md.kumamoto-u.ac.jp/my/">Moodle</a> を開き直す</li>
     </ol>
   </div>
@@ -112,7 +269,7 @@ footer{padding:28px 0 48px;border-top:1px solid var(--line);color:var(--sub);fon
     <ol>
       <li><a href="https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd">Tampermonkey</a> を Edge に追加する</li>
       <li>アドレスバーに <code>edge://extensions</code> と入れて開き、「開発者モード」をオンにする<span class="note">Tampermonkey の「詳細」に「ユーザー スクリプトを許可する」があれば、それもオンにします</span></li>
-      <li><a href="kumakoma.user.js">クマコマのファイル</a>を押し、出てきた画面で「インストール」を押す</li>
+      <li>下のボタンを押し、出てきた画面で「インストール」を押す<a class="file" href="kumakoma.user.js">クマコマのファイルを開く</a></li>
       <li><a href="https://md.kumamoto-u.ac.jp/my/">Moodle</a> を開き直す</li>
     </ol>
   </div>
@@ -122,40 +279,51 @@ footer{padding:28px 0 48px;border-top:1px solid var(--line);color:var(--sub);fon
     <ol>
       <li>Google Play で Firefox を入れる</li>
       <li>Firefox で <a href="https://addons.mozilla.org/ja/firefox/addon/tampermonkey/">Tampermonkey</a> を開いて追加する</li>
-      <li>このページを Firefox で開き、<a href="kumakoma.user.js">クマコマのファイル</a>を押して「インストール」を押す</li>
+      <li>このページを Firefox で開いて下のボタンを押し、「インストール」を押す<a class="file" href="kumakoma.user.js">クマコマのファイルを開く</a></li>
       <li>Firefox で <a href="https://md.kumamoto-u.ac.jp/my/">Moodle</a> を開く</li>
     </ol>
   </div>
 </section>
 
+<div class="two">
 <section>
   <h2>動作の確認</h2>
-  <p style="margin-top:0">今は試用版です。まだ、どの端末でもこの版の確認が終わっていません。確認できたものから、ここに書き足します。</p>
+  <p class="h2p">試用版 0.20.0 で確かめたものです。</p>
+  <table class="chk">
+    <tr><th>iPhone の Safari</th><td class="ok">確認ずみ</td></tr>
+    <tr><th>Mac の Safari</th><td>まだ</td></tr>
+    <tr><th>Windows の Chrome・Edge</th><td>まだ</td></tr>
+    <tr><th>Mac の Chrome</th><td>まだ</td></tr>
+    <tr><th>Android の Firefox</th><td>まだ</td></tr>
+  </table>
 </section>
-
 <section>
-  <h2>使う前に知っておいてほしいこと</h2>
-  <ul>
-    <li>クマコマが通信する相手は、熊大の Moodle だけです。成績や時間割を作者に送ることはありません。</li>
-    <li>課題の提出や、小テスト・アンケートの回答を、代わりにすることはありません。</li>
+  <h2>安心して使うために</h2>
+  <ul class="safe">
+    <li>通信する相手は熊大の Moodle だけ。成績や時間割を作者に送りません。</li>
+    <li>提出や、小テスト・アンケートの回答を代わりにすることはありません。</li>
     <li>時間割は、自分のブラウザの中にだけ保存されます。</li>
-    <li>締切の一覧は目安です。大事な締切は、授業のページでも確かめてください。</li>
-    <li>学生用です。先生や TA として使うコースでは、必要なボタンが見えないことがあります。</li>
-    <li>大学のパソコンには入れないでください。自分の端末で使ってください。</li>
-    <li>Moodle の変更で、急に動かなくなることがあります。</li>
+    <li>締切は目安です。大事なものは授業のページでも確かめてください。</li>
+    <li>大学のパソコンには入れず、自分の端末で使ってください。</li>
+    <li>学生用です。先生や TA のコースでは、必要なボタンが見えないことがあります。</li>
   </ul>
 </section>
+</div>
 
 <section>
   <h2>困ったとき</h2>
+  <div class="faq">
   <details><summary>Moodle の見た目が変わらない</summary><p>拡張機能がオンか、md.kumamoto-u.ac.jp で許可されているかを見てください。Chrome では「ユーザー スクリプトを許可する」の入れ忘れが多いです。</p></details>
   <details><summary>表示がおかしい、すぐ元に戻したい</summary><p>Userscripts か Tampermonkey でクマコマをオフにして Moodle を開き直すと、元の画面に戻ります。</p></details>
   <details><summary>やめたい</summary><p>Userscripts か Tampermonkey からクマコマを削除してください。Moodle の中身には影響しません。</p></details>
   <details><summary>不具合を知らせたい</summary><p>Instagram の shiro3 へ、端末・ブラウザ・ページの一番下に出る「クマコマ」の番号を添えて送ってください。成績や名前が写った画像は送らないでください。</p></details>
+  <details><summary>急に動かなくなった</summary><p>大学側の Moodle が変わると、動かなくなることがあります。直した版が出るまでは、クマコマをオフにして元の画面で使ってください。</p></details>
+  </div>
 </section>
-
-<footer>作者 shiro3。「Moodle」は Moodle Pty Ltd の商標です。このツールは同社とも熊本大学とも関係ありません。</footer>
 </div>
+</main>
+
+<footer><div class="wrap">作者 shiro3。「Moodle」は Moodle Pty Ltd の商標です。このツールは同社とも熊本大学とも関係ありません。</div></footer>
 <script>
 (() => {
   const ua = navigator.userAgent;
@@ -178,6 +346,15 @@ footer{padding:28px 0 48px;border-top:1px solid var(--line);color:var(--sub);fon
     });
   });
   show(ios ? 'iphone' : android ? 'android' : /Edg\//.test(ua) ? 'edge' : /Chrome\//.test(ua) ? 'chrome' : /Macintosh/.test(ua) ? 'mac' : 'chrome');
+  // パソコンでは、このページの中で見本を動かす
+  const play = document.getElementById('play');
+  play.addEventListener('click', (e) => {
+    if (!matchMedia('(min-width:861px)').matches) return;
+    e.preventDefault();
+    const f = document.createElement('iframe');
+    f.src = 'demo.html'; f.title = 'クマコマの見本';
+    play.replaceWith(f);
+  });
   // Instagram などの中の画面や、iPhone の Safari 以外では入れられない
   const box = document.getElementById('inapp');
   const say = (t) => { box.textContent = t; box.classList.add('on'); };

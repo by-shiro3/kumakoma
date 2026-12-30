@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>クマコマの見本</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
+<style>
+body{padding-top:60px;color:#1d2125;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif}
+nav.navbar{background:#fff;border-bottom:1px solid #dee2e6;height:60px;padding:0 16px}
+#usernavigation{margin-left:auto}
+#page{padding:0 16px 90px}
+#page-header h1{font-size:28px;font-weight:700;margin:16px 0 8px}
+.secondary-navigation{margin-bottom:12px}
+ul.topics{list-style:none;padding:0}
+#demo-note{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:3000;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);background:#2a1a12;color:#fff;border-radius:14px;padding:9px 10px 9px 16px;font-size:14px;line-height:1.4;box-shadow:0 6px 24px #0004}
+#demo-note a{flex:none;background:#fff;color:#a8380a;font-weight:700;text-decoration:none;border-radius:9px;padding:8px 12px}
+.shot #demo-note{display:none}
+</style>
+<script>
+// 架空の授業で、本物のクマコマを動かすための見本。Moodle には一切つながらない
+(() => {
+  const here = location.pathname;
+  const SCRIPT = new URL('kumakoma.user.js', location.href).href; // 途中でアドレスを変えるので、先に決めておく
+  const INSTALL = new URL('./#install', location.href).href;
+  const q = new URLSearchParams(location.search);
+  const view = q.get('v') || 'home';
+  const id = +(q.get('id') || 6);
+  const DAY = 86400;
+  const mid = new Date(); mid.setHours(0, 0, 0, 0);
+  const T0 = mid.getTime() / 1000;
+  const m0 = mid.getMonth() + 1;
+  const term = `${String(m0 < 4 ? mid.getFullYear() - 1 : mid.getFullYear()).slice(2)}${m0 >= 4 && m0 < 10 ? '前' : '後'}`;
+  const names = { 1: '基礎化学A', 2: '化学実験', 3: '情報入門', 4: '英語B-1', 5: '微分積分I', 6: '力学', 7: '日本の歴史', 8: '統計学', 9: '生物学入門', 10: '地球の科学' };
+  const full = (i) => `${names[i]}(2026-00-000${String(i).padStart(2, '0')})`;
+  const url = (m, i) => `${location.origin}/mod/${m}/view.php?id=${i}`;
+  const EV = [
+    [101, 6, 'assign', 'due', '第12回レポート', 1 * DAY + 86340], [102, 3, 'quiz', 'close', '第11回小テスト', 2 * DAY + 86340],
+    [103, 8, 'assign', 'due', '演習問題 第9回', 4 * DAY + 43200], [104, 4, 'assign', 'due', '音読課題3', 6 * DAY + 86400],
+    [105, 1, 'questionnaire', 'close', '質問・コメント入力フォーム', 6 * DAY + 61200], [106, 2, 'assign', 'due', '実験ノートの提出', 9 * DAY + 86340],
+    [107, 9, 'quiz', 'close', '確認テスト', 12 * DAY + 86340], [108, 5, 'assign', 'due', '章末問題', 15 * DAY + 32400],
+    [109, 10, 'quiz', 'close', '授業小テスト', 18 * DAY + 86340], [110, 7, 'assign', 'due', '期末レポート', 40 * DAY + 86340],
+  ].map(([i, c, m, t, n, at]) => ({ id: i, name: n, timesort: T0 + at, timestart: T0 + at, url: url(m, i), action: { url: url(m, i), actionable: true }, course: { id: c, fullname: full(c) }, eventtype: t, modulename: m }));
+  const NOTICE = [
+    [6, 'mod_assign', 'assign_notification', `採点されました`, '第11回レポート', 1, 0],
+    [3, 'mod_forum', 'posts', `${names[3]}: 次回の教室は302です`, '次回の教室は302です', 3, 0],
+    [8, 'moodle', 'coursecontentupdated', `${full(8)} に新しい資料が追加されました`, '第9回 講義スライド', 7, 1],
+    [1, 'moodle', 'coursecontentupdated', `${full(1)} に新しい資料が追加されました`, '第12回 配付資料', 26, 1],
+    [4, 'mod_forum', 'posts', `${names[4]}: 冬休みの課題について`, '課題について', 50, 1],
+  ].map(([c, component, eventtype, subject, contexturlname, h, read], i) => ({ id: i + 1, component, eventtype, subject, contexturlname, contexturl: component === 'mod_assign' ? url('assign', c * 1000 + 13) : `${location.origin}/course/view.php?id=${c}#n${i}`, read: !!read, timecreated: Date.now() / 1000 - h * 3600, customdata: '{}' }));
+  const mats = ['講義スライド', '配付資料', '小テスト', 'レポート'];
+  const answer = (m, a) => {
+    if (/timesort/.test(m)) return { events: EV };
+    if (/monthly/.test(m)) return { weeks: [{ days: [{ events: EV.filter((e) => { const t = new Date(e.timestart * 1000); return t.getMonth() + 1 === a.month && t.getFullYear() === a.year; }) }] }] };
+    if (/get_state/.test(m)) return JSON.stringify({ section: [1, 2, 3].map((s) => ({ id: s, title: `第${13 - s}回` })), cm: [1, 2, 3].flatMap((s) => mats.map((n, k) => ({ uservisible: true, url: url(['resource', 'resource', 'quiz', 'assign'][k], a.courseid * 1000 + s * 10 + k), module: ['resource', 'resource', 'quiz', 'assign'][k], name: n, sectionid: s }))) });
+    if (/classification/.test(m)) return { courses: Object.keys(names).map((i) => ({ id: +i, fullname: full(i), coursecategory: `見本学部(${term})`, viewurl: `${location.origin}/course/view.php?id=${i}` })) };
+    if (/notifications/.test(m)) return { notifications: NOTICE, unreadcount: 2 };
+    return { conversations: [] };
+  };
+  const real = window.fetch.bind(window);
+  window.fetch = async (u, o) => {
+    if (/service\.php/.test(String(u))) { const r = JSON.parse(o.body)[0]; return new Response(JSON.stringify([{ error: false, data: answer(r.methodname, r.args) }]), { headers: { 'Content-Type': 'application/json' } }); }
+    if (/\/search\//.test(String(u))) return new Response('<html></html>');
+    return real(u, o);
+  };
+  try {
+    localStorage.setItem('mp:timetable', localStorage.getItem('mp:timetable') || JSON.stringify({ '0-1': 1, '0-2': 5, '1-2': 3, '1-3': 7, '2-1': 6, '2-2': 8, '3-3': 2, '3-4': 2, '4-1': 4, '4-2': 9, '4-4': 10 }));
+    Object.keys(localStorage).filter((k) => k.startsWith('mp:cache:')).forEach((k) => localStorage.removeItem(k));
+  } catch { /* なし */ }
+  window.GM = { info: { script: { version: '（見本）' } } };
+
+  // 授業のページ：Moodle の並びに近い形を作る（クマコマが日付順に並べ替える）
+  const esc = (s) => s;
+  const act = (mod, i, name) => `<li class="activity modtype_${mod}" data-id="${i}" id="module-${i}"><div class="activity-item"><div class="activityname"><a class="aalink" href="${url(mod, i)}"><span class="instancename">${esc(name)}<span class="accesshide"> ${mod}</span></span></a></div></div></li>`;
+  const sec = (n, title, body) => `<li class="section course-section main" id="section-${n}" data-id="${n}"><div class="section-item"><h3 class="sectionname">${title}</h3><div class="course-content-item-content show"><ul class="section">${body}</ul></div></div></li>`;
+  const themes = ['角運動量', '剛体の運動', '慣性モーメント', '重心と二体問題', '衝突', '仕事とエネルギー', '振動'];
+  const coursePage = () => {
+    let h = sec(0, '一般', act('resource', 900, 'シラバス') + act('forum', 901, 'アナウンスメント') + act('url', 902, '参考書のページ'));
+    for (let k = 6; k >= 0; k--) {
+      const d = new Date(mid.getTime() - (k * 7 + 1) * DAY * 1000);
+      const no = 12 - k;
+      h += sec(7 - k, `第${no}回 ${d.getMonth() + 1}月${d.getDate()}日${id === 6 ? ' ' + themes[k] : ''}`,
+        act('resource', no * 10 + 200, `第${no}回 講義スライド`) + act('resource', no * 10 + 201, `第${no}回 配付資料`)
+        + (k % 2 ? act('url', no * 10 + 202, '授業の録画') : '') + act('quiz', no * 10 + 203, `第${no}回 小テスト`)
+        + act('assign', k ? no * 10 + 204 : (EV.find((e) => e.course.id === id) || {}).id || 101, `第${no}回レポート`));
+    }
+    return `<div class="course-content"><ul class="topics">${h}</ul></div>`;
+  };
+  const gradesPage = () => {
+    const rows = [['課題', '第9回レポート', '18.00', '0–20', '90.00 %'], ['課題', '第10回レポート', '15.00', '0–20', '75.00 %'], ['小テスト', '第10回 小テスト', '10.00', '0–10', '100.00 %'], ['課題', '第11回レポート', '17.00', '0–20', '85.00 %'], ['小テスト', '第11回 小テスト', '7.00', '0–10', '70.00 %'], ['課題', '第12回レポート', '-', '0–20', '-']];
+    return `<table class="user-grade"><tbody>${rows.map(([t, n, g, r, p], i) => `<tr><th class="column-itemname item"><span class="small">${t}</span><a href="${url('assign', 700 + i)}">${n}</a></th><td class="column-grade">${g}</td><td class="column-range">${r}</td><td class="column-percentage">${p}</td><td class="column-feedback"></td></tr>`).join('')}</tbody></table>`;
+  };
+  const back = here + location.search;
+  history.replaceState(null, '', view === 'course' ? `/course/view.php?id=${id}` : view === 'grades' ? `/grade/report/user/index.php?id=${id}` : '/my/');
+  setTimeout(() => history.replaceState(null, '', back), 2500); // 再読み込みしても見本のままになるように
+
+  document.addEventListener('DOMContentLoaded', () => {}, { once: true });
+  window.demoBody = () => {
+    const b = document.body;
+    const link = document.getElementById('demo-install'); link.href = INSTALL; link.target = '_top';
+    if (window.top !== window) b.classList.add('shot'); // 配布ページの中で動かすときは、下の案内を出さない
+    if (q.has('shot')) b.classList.add('shot');
+    const main = document.querySelector('[role="main"]');
+    const h1 = document.querySelector('#page-header h1');
+    const tabs = `<div class="secondary-navigation"><nav class="moremenu navigation"><ul class="nav more-nav nav-tabs"><li class="nav-item" data-key="coursehome"><a class="nav-link${view === 'course' ? ' active' : ''}" href="${location.origin}/course/view.php?id=${id}">コース</a></li><li class="nav-item" data-key="grades"><a class="nav-link${view === 'grades' ? ' active' : ''}" href="${location.origin}/grade/report/user/index.php?id=${id}">評定</a></li></ul></nav></div>`;
+    if (view === 'home') { b.id = 'page-my-index'; b.classList.add('pagelayout-mydashboard'); h1.textContent = 'ダッシュボード'; }
+    else if (view === 'course') { b.id = 'page-course-view-topics'; b.classList.add('pagelayout-course', 'path-course', 'path-course-view', `course-${id}`); h1.textContent = names[id]; document.querySelector('#page-header').insertAdjacentHTML('afterend', tabs); main.innerHTML = coursePage(); }
+    else { b.id = 'page-grade-report-user-index'; b.classList.add('pagelayout-report', 'path-grade', `course-${id}`); document.title = `ユーザレポート | ${full(id)} | md.ku`; h1.textContent = names[id]; document.querySelector('#page-header').insertAdjacentHTML('afterend', tabs); main.innerHTML = gradesPage(); }
+    const sc = document.createElement('script'); sc.src = SCRIPT; b.append(sc);
+  };
+  const go = (v, i) => { location.href = `${here}?v=${v}${i ? '&id=' + i : ''}${q.has('shot') ? '&shot=1' : ''}`; };
+  document.addEventListener('click', (ev) => {
+    const a = ev.target.closest('a[href]');
+    if (!a || a.closest('#demo-note')) return;
+    const u = new URL(a.href, location.origin);
+    if (u.pathname === here) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const i = +u.searchParams.get('id');
+    if (u.pathname === '/my/') go('home');
+    else if (u.pathname === '/course/view.php') go('course', i);
+    else if (/\/grade\/report\/user/.test(u.pathname)) go('grades', i);
+    else { const s = document.querySelector('#demo-note span'); s.textContent = '見本なので、この先は開きません'; }
+  }, true);
+  document.addEventListener('submit', (ev) => { if (!ev.target.closest('.mp-p-form')) ev.preventDefault(); }, true);
+})();
+</script>
+<script type="text/plain">{"sesskey":"demo"}</script>
+</head>
+<body class="drawers">
+<nav class="navbar fixed-top">
+  <button data-toggler="drawers" class="btn d-md-none" type="button" aria-label="メニュー">≡</button>
+  <a class="navbar-brand d-none d-md-flex" href="/my/">md.ku</a>
+  <div id="usernavigation" class="d-flex">
+    <div id="nav-notification-popover-container" class="popover-region-notifications" data-userid="5"><div data-region="count-container">2</div></div>
+    <div class="usermenu"><a class="userbutton" id="user-menu-toggle"><span class="userinitials">見本</span></a><a class="dropdown-item d-none" href="/user/profile.php">プロフィール</a><a class="dropdown-item d-none" href="/grade/report/overview/index.php">成績一覧</a><a class="dropdown-item d-none" href="/login/logout.php">ログアウト</a></div>
+  </div>
+</nav>
+<div id="page" class="drawers">
+  <header id="page-header"><h1></h1></header>
+  <section id="region-main"><div role="main"></div></section>
+  <footer id="page-footer"></footer>
+</div>
+<div id="demo-note"><span>見本です（授業は架空のもの）</span><a id="demo-install">入れ方を見る</a></div>
+<script>demoBody();</script>
+</body>
+</html>
